@@ -1,0 +1,178 @@
+id	properties	harness	defines	patch	json	replace	expect	verdict	ok	checks	time_s	sanity	cbmc	source
+quoted	P-R5	gram_quoted_inv_harness.c	-	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 36805 failed	7.7	reached 2/2	6.11.0	41998c02516dc08d
+value-INT	P-R5	gram_value_inv_harness.c	-DKIND=V_INT	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48867 failed	111.9	reached 2/2	6.11.0	41998c02516dc08d
+value-H64	P-R5	gram_value_inv_harness.c	-DKIND=V_H64	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	6.8	reached 2/2	6.11.0	41998c02516dc08d
+value-LIT2	P-R5	gram_value_inv_harness.c	-DKIND=V_LIT2	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	5.7	reached 2/2	6.11.0	41998c02516dc08d
+value-B01	P-R5	gram_value_inv_harness.c	-DKIND=V_B01	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	9.0	reached 2/2	6.11.0	41998c02516dc08d
+value-PQD	P-R5	gram_value_inv_harness.c	-DKIND=V_PQD	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	6.6	reached 2/2	6.11.0	41998c02516dc08d
+value-LABEL	P-R5	gram_value_inv_harness.c	-DKIND=V_LABEL	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	8.1	reached 2/2	6.11.0	41998c02516dc08d
+value-MLV	P-R5	gram_value_inv_harness.c	-DKIND=V_MLV	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	7.2	reached 2/2	6.11.0	41998c02516dc08d
+value-NAME	P-R5	gram_value_inv_harness.c	-DKIND=V_NAME	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	8.2	reached 2/2	6.11.0	41998c02516dc08d
+value-NAMEDASH	P-R5	gram_value_inv_harness.c	-DKIND=V_NAMEDASH	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	9.8	reached 2/2	6.11.0	41998c02516dc08d
+value-ARG	P-R5	gram_value_inv_harness.c	-DKIND=V_ARG	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	7.5	reached 2/2	6.11.0	41998c02516dc08d
+value-ID	P-R5	gram_value_inv_harness.c	-DKIND=V_ID	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	7.4	reached 2/2	6.11.0	41998c02516dc08d
+value-EXPLIT	P-R5	gram_value_inv_harness.c	-DKIND=V_EXPLIT	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	9.0	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-ALG	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_ALG	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	85.7	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-RSR	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_RSR	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	1435.8	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-DEC	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_DEC	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	56.1	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-CHR	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_CHR	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	5012.3	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-ROLE	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_ROLE	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	45.8	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-OUT	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_OUT	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	369.1	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-RFR	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_RFR	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	2773.5	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-KIND	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_KIND	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	585.6	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-T0	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_T0	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	23.1	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-T1	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_T1	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	47.6	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-T2	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_T2	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	35.3	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-T3	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_T3	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	31.6	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-T4	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_T4	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	83.2	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-T5	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_T5	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	23.8	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-T6	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_T6	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	25.2	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-FRSRC	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_FRSRC	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	265.7	reached 2/2	6.11.0	41998c02516dc08d
+value-ENUM-SIGS	P-R5	gram_value_inv_harness.c	-DKIND=V_ENUM -DOPTS=O_SIGS	-	quoted.json	-	PROVEN	PROVEN	yes	0 of 48866 failed	53.5	reached 2/2	6.11.0	41998c02516dc08d
+value-ACTIONS	P-R5	gram_value_inv_harness.c	-DKIND=V_ACTIONS -DB05_NARROW	-	quoted.json	-	PROVEN	ERROR rc=6: SAT checker ran out of memory	no	0 of 48804 failed	140.2	CHECK: reached 0/0, other failures 0	6.11.0	41998c02516dc08d
+gram_match-G_RS-00	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=0	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	750.2	reached 2/2	6.11.0	41998c02516dc08d
+gram_match-G_RS-01	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=1	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	942.3	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-02	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=2	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	837.8	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-03	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=3	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	1152.7	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-04	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=4	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	879.0	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-05	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=5	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	819.1	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-06	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=6	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	984.1	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-07	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=7	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	1131.3	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-08	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=8	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	929.4	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-09	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=9	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	780.5	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-10	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=10	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	1048.5	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-11	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=11	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	694.9	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-12	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=12	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	685.2	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-13	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=13	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	981.1	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-14	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=14	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	702.7	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-15	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=15	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	1313.1	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-16	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=16	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	1077.0	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-17	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=17	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	707.9	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-18	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=18	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	1211.3	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-19	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=19	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	981.0	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-20	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=20	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	1347.8	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-21	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=21	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	943.4	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-22	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=22	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	623.7	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-23	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=23	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	962.3	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-24	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=24	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	957.1	-	6.11.0	41998c02516dc08d
+gram_match-G_RS-25	P-R5	gram_match_harness.c	-DTABLE=G_RS -DFIELD=25	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	753.0	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-00	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=0	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	230.0	reached 2/2	6.11.0	41998c02516dc08d
+gram_match-G_CK-01	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=1	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	242.1	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-02	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=2	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	246.0	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-03	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=3	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	190.1	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-04	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=4	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	214.6	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-05	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=5	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	341.6	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-06	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=6	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	353.5	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-07	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=7	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	190.5	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-08	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=8	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	650.8	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-09	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=9	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	277.7	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-10	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=10	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	388.5	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-11	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=11	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	524.2	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-12	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=12	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	355.8	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-13	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=13	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	482.8	-	6.11.0	41998c02516dc08d
+gram_match-G_CK-14	P-R5	gram_match_harness.c	-DTABLE=G_CK -DFIELD=14	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	325.8	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-00	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=0	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	134.6	reached 2/2	6.11.0	41998c02516dc08d
+gram_match-G_IN-01	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=1	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	143.0	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-02	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=2	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	164.3	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-03	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=3	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	266.0	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-04	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=4	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	301.2	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-05	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=5	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	208.5	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-06	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=6	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	341.0	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-07	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=7	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	164.8	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-08	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=8	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	282.3	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-09	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=9	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	324.0	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-10	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=10	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	280.9	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-11	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=11	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	331.3	-	6.11.0	41998c02516dc08d
+gram_match-G_IN-12	P-R5	gram_match_harness.c	-DTABLE=G_IN -DFIELD=12	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	164.3	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-00	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=0	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	45.5	reached 2/2	6.11.0	41998c02516dc08d
+gram_match-G_OU-01	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=1	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	85.8	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-02	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=2	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	90.4	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-03	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=3	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	117.7	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-04	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=4	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	45.2	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-05	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=5	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	52.2	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-06	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=6	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	99.1	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-07	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=7	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	163.4	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-08	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=8	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	97.3	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-09	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=9	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	148.7	-	6.11.0	41998c02516dc08d
+gram_match-G_OU-10	P-R5	gram_match_harness.c	-DTABLE=G_OU -DFIELD=10	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	68.8	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-00	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=0	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	164.3	reached 2/2	6.11.0	41998c02516dc08d
+gram_match-G_RF-01	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=1	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	179.5	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-02	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=2	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	129.8	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-03	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=3	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	235.5	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-04	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=4	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	155.1	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-05	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=5	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	315.8	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-06	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=6	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	169.9	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-07	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=7	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	563.1	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-08	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=8	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	321.4	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-09	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=9	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	308.3	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-10	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=10	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	258.5	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-11	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=11	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	329.8	-	6.11.0	41998c02516dc08d
+gram_match-G_RF-12	P-R5	gram_match_harness.c	-DTABLE=G_RF -DFIELD=12	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	191.0	-	6.11.0	41998c02516dc08d
+gram_match-G_RE-00	P-R5	gram_match_harness.c	-DTABLE=G_RE -DFIELD=0	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	34.7	reached 2/2	6.11.0	41998c02516dc08d
+gram_match-G_RE-01	P-R5	gram_match_harness.c	-DTABLE=G_RE -DFIELD=1	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	43.9	-	6.11.0	41998c02516dc08d
+gram_match-G_RE-02	P-R5	gram_match_harness.c	-DTABLE=G_RE -DFIELD=2	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	56.9	-	6.11.0	41998c02516dc08d
+gram_match-G_RE-03	P-R5	gram_match_harness.c	-DTABLE=G_RE -DFIELD=3	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	34.1	-	6.11.0	41998c02516dc08d
+gram_match-G_RE-04	P-R5	gram_match_harness.c	-DTABLE=G_RE -DFIELD=4	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	75.3	-	6.11.0	41998c02516dc08d
+gram_match-G_RE-05	P-R5	gram_match_harness.c	-DTABLE=G_RE -DFIELD=5	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	78.7	-	6.11.0	41998c02516dc08d
+gram_match-G_RE-06	P-R5	gram_match_harness.c	-DTABLE=G_RE -DFIELD=6	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	59.9	-	6.11.0	41998c02516dc08d
+gram_match-G_RE-07	P-R5	gram_match_harness.c	-DTABLE=G_RE -DFIELD=7	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	111.1	-	6.11.0	41998c02516dc08d
+gram_match-G_RE-08	P-R5	gram_match_harness.c	-DTABLE=G_RE -DFIELD=8	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	38.2	-	6.11.0	41998c02516dc08d
+gram_match-G_FA-00	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=0	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	38.9	reached 2/2	6.11.0	41998c02516dc08d
+gram_match-G_FA-01	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=1	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	52.6	-	6.11.0	41998c02516dc08d
+gram_match-G_FA-02	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=2	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	44.2	-	6.11.0	41998c02516dc08d
+gram_match-G_FA-03	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=3	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	87.1	-	6.11.0	41998c02516dc08d
+gram_match-G_FA-04	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=4	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	42.9	-	6.11.0	41998c02516dc08d
+gram_match-G_FA-05	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=5	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	93.0	-	6.11.0	41998c02516dc08d
+gram_match-G_FA-06	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=6	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	99.3	-	6.11.0	41998c02516dc08d
+gram_match-G_FA-07	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=7	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	63.3	-	6.11.0	41998c02516dc08d
+gram_match-G_FA-08	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=8	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	102.2	-	6.11.0	41998c02516dc08d
+gram_match-G_FA-09	P-R5	gram_match_harness.c	-DTABLE=G_FA -DFIELD=9	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	77.8	-	6.11.0	41998c02516dc08d
+gram_match-G_M-00	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=0	-	-	value:b05_value_stub	PROVEN	ERROR rc=6: SAT checker ran out of memory	no	0 of 3506 failed	62.8	-	6.11.0	41998c02516dc08d
+gram_match-G_M-01	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=1	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	4584.0	reached 2/2	6.11.0	41998c02516dc08d
+gram_match-G_M-02	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=2	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	4363.4	-	6.11.0	41998c02516dc08d
+gram_match-G_M-03	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=3	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	6079.1	-	6.11.0	41998c02516dc08d
+gram_match-G_M-04	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=4	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	6554.8	-	6.11.0	41998c02516dc08d
+gram_match-G_M-05	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=5	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	3391.6	-	6.11.0	41998c02516dc08d
+gram_match-G_M-06	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=6	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	3946.2	-	6.11.0	41998c02516dc08d
+gram_match-G_M-07	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=7	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	6800.5	-	6.11.0	41998c02516dc08d
+gram_match-G_M-08	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=8	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	6161.2	-	6.11.0	41998c02516dc08d
+gram_match-G_M-09	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=9	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	2603.3	-	6.11.0	41998c02516dc08d
+gram_match-G_M-10	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=10	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	2735.0	-	6.11.0	41998c02516dc08d
+gram_match-G_M-11	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=11	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	6776.8	-	6.11.0	41998c02516dc08d
+gram_match-G_M-12	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=12	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	2630.7	-	6.11.0	41998c02516dc08d
+gram_match-G_M-13	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=13	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	2718.3	-	6.11.0	41998c02516dc08d
+gram_match-G_M-14	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=14	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	2961.2	-	6.11.0	41998c02516dc08d
+gram_match-G_M-15	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=15	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	7193.8	-	6.11.0	41998c02516dc08d
+gram_match-G_M-16	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=16	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	6204.1	-	6.11.0	41998c02516dc08d
+gram_match-G_M-17	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=17	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	6316.7	-	6.11.0	41998c02516dc08d
+gram_match-G_M-18	P-R5	gram_match_harness.c	-DTABLE=G_M -DFIELD=18	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	5152.7	-	6.11.0	41998c02516dc08d
+gram_match-G_CFG-00	P-R5	gram_match_harness.c	-DTABLE=G_CFG -DFIELD=0	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	7.5	reached 2/2	6.11.0	41998c02516dc08d
+gram_match-G_CFG-01	P-R5	gram_match_harness.c	-DTABLE=G_CFG -DFIELD=1	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	21.7	-	6.11.0	41998c02516dc08d
+gram_match-G_CFG-02	P-R5	gram_match_harness.c	-DTABLE=G_CFG -DFIELD=2	-	-	value:b05_value_stub	PROVEN	PROVEN	yes	0 of 3505 failed	8.3	-	6.11.0	41998c02516dc08d
+int_value-full	P-R4	int_harness_full.c	-	-	-	-	PROVEN	PROVEN	yes	0 of 1987 failed	5.9	reached 1/1	6.11.0	41998c02516dc08d
+f_rules-t0	P-R6	f_rules_harness.c	-DFRT=0	-	-	-	PROVEN	PROVEN	yes	0 of 3424 failed	42.2	reached 1/1	6.11.0	41998c02516dc08d
+f_rules-t1	P-R6	f_rules_harness.c	-DFRT=1	-	-	-	PROVEN	PROVEN	yes	0 of 3424 failed	97.0	reached 1/1	6.11.0	41998c02516dc08d
+f_rules-t2	P-R6	f_rules_harness.c	-DFRT=2	-	-	-	PROVEN	PROVEN	yes	0 of 3424 failed	2.4	reached 1/1	6.11.0	41998c02516dc08d
+f_rules-t3	P-R6	f_rules_harness.c	-DFRT=3	-	-	-	PROVEN	PROVEN	yes	0 of 3424 failed	9.0	reached 1/1	6.11.0	41998c02516dc08d
+f_rules-t4	P-R6	f_rules_harness.c	-DFRT=4	-	-	-	PROVEN	PROVEN	yes	0 of 3425 failed	29.7	reached 1/1	6.11.0	41998c02516dc08d
+f_rules-t5	P-R6	f_rules_harness.c	-DFRT=5	-	-	-	PROVEN	PROVEN	yes	0 of 3424 failed	1.7	reached 1/1	6.11.0	41998c02516dc08d
+f_rules-t6	P-R6	f_rules_harness.c	-DFRT=6	-	-	-	PROVEN	PROVEN	yes	0 of 3424 failed	1.6	reached 1/1	6.11.0	41998c02516dc08d
+receipt_parse-t0	P-R6	receipt_parse_harness.c	-DRPTYPE=0	-	receipt_parse.json	gram_match:b05_gram_match_stub,f_rules:b05_f_rules_stub,int_value:b05_int_value_stub	PROVEN	PROVEN	yes	0 of 12481 failed	1726.6	reached 1/1	6.11.0	41998c02516dc08d
+receipt_parse-t1	P-R6	receipt_parse_harness.c	-DRPTYPE=1	-	receipt_parse.json	gram_match:b05_gram_match_stub,f_rules:b05_f_rules_stub,int_value:b05_int_value_stub	PROVEN	PROVEN	yes	0 of 12481 failed	1038.8	reached 1/1	6.11.0	41998c02516dc08d
+receipt_parse-t2	P-R6	receipt_parse_harness.c	-DRPTYPE=2	-	receipt_parse.json	gram_match:b05_gram_match_stub,f_rules:b05_f_rules_stub,int_value:b05_int_value_stub	PROVEN	PROVEN	yes	0 of 12481 failed	877.1	reached 1/1	6.11.0	41998c02516dc08d
+receipt_parse-t3	P-R6	receipt_parse_harness.c	-DRPTYPE=3	-	receipt_parse.json	gram_match:b05_gram_match_stub,f_rules:b05_f_rules_stub,int_value:b05_int_value_stub	PROVEN	PROVEN	yes	0 of 12481 failed	111.0	reached 1/1	6.11.0	41998c02516dc08d
+receipt_parse-t4	P-R6	receipt_parse_harness.c	-DRPTYPE=4	-	receipt_parse.json	gram_match:b05_gram_match_stub,f_rules:b05_f_rules_stub,int_value:b05_int_value_stub	PROVEN	PROVEN	yes	0 of 12481 failed	634.7	reached 1/1	6.11.0	41998c02516dc08d
+receipt_parse-t5	P-R6	receipt_parse_harness.c	-DRPTYPE=5	-	receipt_parse.json	gram_match:b05_gram_match_stub,f_rules:b05_f_rules_stub,int_value:b05_int_value_stub	PROVEN	PROVEN	yes	0 of 12481 failed	69.1	reached 1/1	6.11.0	41998c02516dc08d
+receipt_parse-t6	P-R6	receipt_parse_harness.c	-DRPTYPE=6	-	receipt_parse.json	gram_match:b05_gram_match_stub,f_rules:b05_f_rules_stub,int_value:b05_int_value_stub	PROVEN	PROVEN	yes	0 of 12481 failed	70.7	reached 1/1	6.11.0	41998c02516dc08d
+receipt_parse-t7	P-R6	receipt_parse_harness.c	-DRPTYPE=7	-	receipt_parse.json	gram_match:b05_gram_match_stub,f_rules:b05_f_rules_stub,int_value:b05_int_value_stub	PROVEN	PROVEN	yes	0 of 12484 failed	5.1	reached 1/1	6.11.0	41998c02516dc08d
+fold-from-parse	P-S1 P-S2 P-S3 P-S4 P-S5	fold_harness.c	-DFROM_PARSE	-	-	-	PROVEN	PROVEN	yes	0 of 3555 failed	12.9	reached 1/1	6.11.0	41998c02516dc08d
+parse_line	P-S6	parseline_harness.c	-	-	-	receipt_parse:b05_receipt_parse_stub	PROVEN	PROVEN	yes	0 of 3699 failed	1860.7	reached 2/2	6.11.0	41998c02516dc08d
+log_scan	P-S6	logscan_harness.c	-	-	log_scan.json	open:b05_open,fstat:b05_fstat,read:b05_read,close:b05_close,receipt_parse:b05_receipt_parse_stub,parse_line:b05_parse_line_stub	PROVEN	NOT RUN	no		NA	CHECK: reached 0/0, other failures 0	6.11.0	41998c02516dc08d
+neg-quoted-inv-too-strong	P-R5 (neg)	gram_quoted_inv_harness.c	-	-	neg-quoted-strong.json	-	FAILED:invariant	FAILED: line 82 Check that loop invariant is preserved;	yes	1 of 36805 failed	10.8	-	6.11.0	41998c02516dc08d
+neg-quoted-inv-too-weak	P-R5 (neg)	gram_quoted_inv_harness.c	-	-	neg-quoted-weak.json	-	FAILED:P-R5	FAILED: line 36 P-R5 quoted: every byte of the span is in the class;	yes	1 of 9169 failed	2.5	-	6.11.0	41998c02516dc08d
+neg-quoted-no-end-check	P-R5 (neg)	gram_quoted_inv_harness.c	-	neg/quoted-no-end-check.patch	quoted.json	-	FAILED:dereference failure	FAILED: line 30 P-R5 quoted: the value lies inside the buffer;line 32 dereference failure: pointer outside object bounds in s[(signed long int)(p - (unsigned long int)1)];line 84 dereference failure: pointer outside object bounds in s[(signed long int)q];	yes	3 of 36805 failed	8.1	-	6.11.0	41998c02516dc08d
+neg-value-INT-17-digits	P-R5 (neg)	gram_value_inv_harness.c	-DKIND=V_INT	neg/int-17-digits.patch	quoted.json	-	FAILED:P-R5	FAILED: line 49 P-R5 value: layout of the kind;line 56 P-R5 value: the whole contract that the stub assumes (b05_value_post);	yes	2 of 48867 failed	77.6	-	6.11.0	41998c02516dc08d
+neg-value-H64-hex-accepts-g	P-R5 (neg)	gram_value_inv_harness.c	-DKIND=V_H64	neg/hex-accepts-g.patch	quoted.json	-	FAILED:loop invariant is preserved	FAILED: line 82 Check that loop invariant is preserved;	yes	1 of 48866 failed	14.5	-	6.11.0	41998c02516dc08d
+neg-receipt_parse-int-refusal-ignored	P-R6 (neg)	receipt_parse_harness.c	-DRPTYPE=5	neg/rp-int-refusal-ignored.patch	receipt_parse.json	gram_match:b05_gram_match_stub,f_rules:b05_f_rules_stub,int_value:b05_int_value_stub	FAILED:P-R6	FAILED: line 74 P-R6 type; seq, mseq, iseq <= 2^53-1; kgen 0/1; strings terminated; reason, role, decision are options;	yes	1 of 12481 failed	44.4	-	6.11.0	41998c02516dc08d
+neg-log_scan-no-tail-check	P-S6 (neg)	logscan_harness.c	-	neg/ls-no-tail-check.patch	log_scan.json	open:b05_open,fstat:b05_fstat,read:b05_read,close:b05_close,receipt_parse:b05_receipt_parse_stub,parse_line:b05_parse_line_stub	FAILED:P-S6	NOT RUN	no		NA	-	6.11.0	41998c02516dc08d
+neg-log_scan-inv-no-prevseq-bound	P-S6 (neg)	logscan_harness.c	-	-	neg-log_scan-noprevseq.json	open:b05_open,fstat:b05_fstat,read:b05_read,close:b05_close,receipt_parse:b05_receipt_parse_stub,parse_line:b05_parse_line_stub	FAILED:precondition *prevseq <= 2^53-1	NOT RUN	no		NA	-	6.11.0	41998c02516dc08d

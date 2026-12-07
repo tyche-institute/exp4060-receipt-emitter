@@ -1,0 +1,43 @@
+# CBMC proofs of the exp4060 receipt emitter: the rows of proofs/cbmc/ci-rows.txt on every change.
+# These are the rows of proofs/cbmc/modular.tsv that finished in 120 s or less in the recorded full run
+# (results/modular-6.11.0/). The full set takes about 40 CPU-hours and up to 12 GB per run: see README.md, "Reproduce".
+# The CBMC package is pinned by SHA-256; the job stops if the downloaded file differs.
+name: cbmc-proofs
+on:
+  push:
+    paths: ["src/v2/**", "proofs/cbmc/**", "tools/**", ".github/workflows/cbmc.yml"]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  cbmc:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    env:
+      CBMC_VERSION: "6.11.0"
+      CBMC_DEB: "ubuntu-24.04-cbmc-6.11.0-Linux.deb"
+      CBMC_SHA256: "b3721aa541038384d7801ea3aeabbcddc3e8845ac8f1cbff637cf8dec7481ac8"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CBMC (pinned .deb, checksum gated)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o cbmc.deb "https://github.com/diffblue/cbmc/releases/download/cbmc-${CBMC_VERSION}/${CBMC_DEB}"
+          echo "${CBMC_SHA256}  cbmc.deb" | sha256sum -c -
+          sudo apt-get update
+          sudo apt-get install -y ./cbmc.deb libssl-dev bc
+          cbmc --version
+      - name: Run the CI rows (exit 1 if a row misses its expected verdict or a reachability point is not reached)
+        run: |
+          set -euo pipefail
+          ONLY="^($(paste -sd'|' proofs/cbmc/ci-rows.txt))\$"
+          CBMC_DIR=/usr/bin JOBS=2 MEMKB=6291456 LOGDIR="$PWD/out/logs" OUT="$PWD/out/results" \
+            ONLY="$ONLY" STRICT_ONLY=1 tools/run-modular.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cbmc-results
+          path: |
+            out/results/
+            out/logs/*.log

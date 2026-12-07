@@ -1,0 +1,18 @@
+{
+ "functions": [
+  {
+   "log_scan": [
+    {
+     "loop_id": "0",
+     "invariants": "0 <= i && i <= n && n <= 65536 && sc->nlines + ll + n <= total + i && total == b05_read_total && b05_read_total <= 1099511627776 && ll <= total && sc->nlines <= total && (over == 0 || over == 1) && (over != 0 || ll <= 5693) && prevseq <= 9007199254740991 && sc->lastlen <= 5693",
+     "symbol_map": "i,log_scan::1::4::1::2::i;n,log_scan::1::4::1::n;total,log_scan::1::total;b05_read_total,b05_read_total;ll,log_scan::1::ll;sc,log_scan::sc;over,log_scan::1::over;prevseq,log_scan::1::prevseq"
+    },
+    {
+     "loop_id": "1",
+     "invariants": "sc->nlines + ll <= total && total == b05_read_total && b05_read_total <= 1099511627776 && ll <= total && sc->nlines <= total && (over == 0 || over == 1) && (over != 0 || ll <= 5693) && prevseq <= 9007199254740991 && sc->lastlen <= 5693",
+     "symbol_map": "total,log_scan::1::total;b05_read_total,b05_read_total;ll,log_scan::1::ll;sc,log_scan::sc;over,log_scan::1::over;prevseq,log_scan::1::prevseq"
+    }
+   ]
+  }
+ ]
+}

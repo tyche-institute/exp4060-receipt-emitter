@@ -1,0 +1,51 @@
+# id	properties	harness	other files (in src/v2 unless they end in _stubs.c)	defines	unwindset	timeout_s	sanity
+hex-sym	P-R1 P-R2	hex_harness.c	receipt2.c		hexdec.0:9,hexenc.0:9,harness.0:17,harness.1:17,harness.2:17,harness.3:9	600	yes
+hex-32	P-R1 P-R2	hex_harness.c	receipt2.c	-DNB_EXACT=32	hexdec.0:33,hexenc.0:33,harness.0:65,harness.1:65,harness.2:65,harness.3:33	600	yes
+hex-64	P-R1 P-R2	hex_harness.c	receipt2.c	-DNB_EXACT=64	hexdec.0:65,hexenc.0:65,harness.0:129,harness.1:129,harness.2:129,harness.3:65	900	yes
+b64u-sym	P-R3	b64u_harness.c	receipt2.c		b64u_dec.0:6,b64u_enc.0:6,harness.0:19,harness.1:19	600	yes
+b64u-4412-mem	P-R3	b64u_harness.c	receipt2.c	-DNC_EXACT=4412 -DMEMONLY	b64u_dec.0:1104,harness.0:4413	3000	no
+b64u_enc-sym	P-R3	b64u_enc_harness.c	receipt2.c		b64u_enc.0:6,harness.0:17	600	yes
+b64u_enc-3309	P-R3	b64u_enc_harness.c	receipt2.c	-DNB_EXACT=3309	b64u_enc.0:1104,harness.0:4413	3000	no
+int	P-R4	int_harness.c	receipt2.c		value.0:17,gram_match.0:2,strlen.0:3,memcmp.0:3,int_value.0:17,harness.0:17,p_int.0:17,p_int.1:17,harness.1:17	900	yes
+quoted	P-R5	gram_quoted_harness.c			quoted.0:66	900	yes
+cose	P-C1 P-C2 P-C3 P-C4	cose_harness.c	receipt2.c		strlen.0:20	900	yes
+jb_put	P-J1	jb_put_harness.c				600	yes
+jb_put-huge	P-J1	jb_put_harness.c		-DHUGE		600	yes
+jb	P-J1	jb_harness.c			strlen.0:66,jb_int.0:21,hexenc.0:33	1800	yes
+mandate	P-M1	mandate_harness.c	receipt2.c b05_libcrypto_stubs.c		mandate_parse.0:26,mandate_parse.1:26,mandate_parse.2:2,mandate_parse.3:26,mandate_parse.4:2,mandate_parse.5:20,mandate_parse.6:17,gram_match.0:20,value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:34,memcmp.0:34,hexdec.0:65,int_value.0:17,mandate_lists.0:17,harness.0:34,harness.1:17	1800	yes
+emitter_statics-1	P-E1	emitter_statics_harness.c	receipt2.c store2.c mandate2.c	-DPART=1	well_formed.0:129,well_formed.1:129,harness.0:33,harness.1:65,strlen.0:66	3000	yes
+emitter_statics-2	P-E1	emitter_statics_harness.c	receipt2.c store2.c mandate2.c	-DPART=2	dec10.0:11,strlen.0:66,strcmp.0:14,strchr.0:66,harness.0:65	3000	yes
+emitter_statics-3	P-E1	emitter_statics_harness.c	receipt2.c store2.c mandate2.c	-DPART=3	dec10.0:11,harness.0:11	3000	yes
+fold	P-S1 P-S2 P-S3 P-S4 P-S5	fold_harness.c	receipt2.c store2.c		harness.0:65,strlen.0:16,strcmp.0:16,memcmp.0:33,hexdec.0:33	900	yes
+value-INT	P-R5	gram_value_harness.c		-DKIND=V_INT	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-H64	P-R5	gram_value_harness.c		-DKIND=V_H64	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-LIT2	P-R5	gram_value_harness.c		-DKIND=V_LIT2	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-B01	P-R5	gram_value_harness.c		-DKIND=V_B01	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-PQD	P-R5	gram_value_harness.c		-DKIND=V_PQD	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-LABEL	P-R5	gram_value_harness.c		-DKIND=V_LABEL	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-MLV	P-R5	gram_value_harness.c		-DKIND=V_MLV	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-NAME	P-R5	gram_value_harness.c		-DKIND=V_NAME	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-NAMEDASH	P-R5	gram_value_harness.c		-DKIND=V_NAMEDASH	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-NAMEDASH-pre	P-R5	gram_value_harness.c		-DKIND=V_NAMEDASH -DCALLER_PRE	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ARG	P-R5	gram_value_harness.c		-DKIND=V_ARG	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ID	P-R5	gram_value_harness.c		-DKIND=V_ID	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-EXPLIT	P-R5	gram_value_harness.c		-DKIND=V_EXPLIT	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-EXPLIT-pre	P-R5	gram_value_harness.c		-DKIND=V_EXPLIT -DCALLER_PRE	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-ALG	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_ALG	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-RSR	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_RSR	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-DEC	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_DEC	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-CHR	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_CHR	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-ROLE	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_ROLE	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-OUT	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_OUT	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-RFR	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_RFR	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-KIND	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_KIND	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-T0	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_T0	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-T1	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_T1	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-T2	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_T2	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-T3	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_T3	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-T4	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_T4	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-T5	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_T5	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-T6	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_T6	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-FRSRC	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_FRSRC	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ENUM-SIGS	P-R5	gram_value_harness.c		-DKIND=V_ENUM -DOPTS=O_SIGS	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	900	yes
+value-ACTIONS	P-R5	gram_value_harness.c		-DKIND=V_ACTIONS -DACTIONS	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17,b05_actions_wellformed.0:17,b05_actions_wellformed.1:34	2400	yes

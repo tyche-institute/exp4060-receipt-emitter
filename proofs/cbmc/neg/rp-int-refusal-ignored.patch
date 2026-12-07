@@ -1,0 +1,11 @@
+--- a/receipt2.c
++++ b/receipt2.c
+@@ -308,7 +308,7 @@
+         for (int i = 0; i < GR[t].n; i++) {
+             const struct gfield *f = &GR[t].f[i];
+             uint64_t v = 0;
+-            if (f->kind == V_INT && int_value(r->body, &sp[i], &v)) return -1;   /* INT <= 2^53-1 (1, F1) */
++            if (f->kind == V_INT) (void)int_value(r->body, &sp[i], &v);
+             if (!strcmp(f->key, "seq")) r->seq = v;
+             else if (!strcmp(f->key, "mseq")) r->mseq = v;
+             else if (!strcmp(f->key, "iseq")) r->iseq = v;

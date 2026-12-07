@@ -1,0 +1,11 @@
+--- a/receipt2.c
++++ b/receipt2.c
+@@ -81,7 +81,7 @@
+     size_t st = q;
+     while (q < n && q - st <= hi && cls((unsigned char)s[q])) q++;
+     size_t len = q - st;
+-    if (len < lo || len > hi || q >= n || s[q] != '"') return 0;
++    if (len < lo || len > hi || s[q] != '"') return 0;
+     sp->off = st; sp->len = len; *p = q + 1;
+     return 1;
+ }

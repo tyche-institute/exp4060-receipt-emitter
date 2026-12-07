@@ -1,0 +1,11 @@
+--- a/receipt2.c
++++ b/receipt2.c
+@@ -94,7 +94,7 @@
+         if (s[q] == '0') { sp->off = q; sp->len = 1; *p = q + 1; return 1; }
+         if (s[q] < '1' || s[q] > '9') return 0;
+         sp->off = q;
+-        while (q < n && q - sp->off < 16 && s[q] >= '0' && s[q] <= '9') q++;
++        while (q < n && q - sp->off < 17 && s[q] >= '0' && s[q] <= '9') q++;
+         sp->len = q - sp->off; *p = q;               /* a 17th digit then fails the next structural byte */
+         return 1;
+     case V_H64:   return quoted(s, n, p, cls_hex, 64, 64, sp);

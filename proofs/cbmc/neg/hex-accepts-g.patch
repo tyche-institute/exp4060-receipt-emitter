@@ -1,0 +1,11 @@
+--- a/receipt2.c
++++ b/receipt2.c
+@@ -69,7 +69,7 @@
+     return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == '_' || c == '.' || c == '-';
+ }
+ static int cls_label(unsigned char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-'; }
+-static int cls_hex(unsigned char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'); }
++static int cls_hex(unsigned char c) { return (c >= '0' && c <= '9') || (c >= 'a' && c <= 'g'); }
+ static int cls_mlv(unsigned char c) { return c == 'v' || c == 'i' || c == 'c' || c == 't' || c == '-'; }
+ 
+ /* "<cls>{lo,hi}" at s[*p]; on success advances *p past the closing quote and sets the span */

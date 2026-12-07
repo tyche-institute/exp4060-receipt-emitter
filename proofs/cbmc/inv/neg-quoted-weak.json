@@ -1,0 +1,13 @@
+{
+ "functions": [
+  {
+   "quoted": [
+    {
+     "loop_id": "0",
+     "invariants": "st <= q && q <= n",
+     "symbol_map": "q,quoted::1::q;st,quoted::1::st;n,quoted::n;s,quoted::s;cls,quoted::cls;b05_wit_k,b05_wit_k;cls_name,cls_name;cls_arg,cls_arg;cls_label,cls_label;cls_hex,cls_hex;cls_mlv,cls_mlv"
+    }
+   ]
+  }
+ ]
+}
