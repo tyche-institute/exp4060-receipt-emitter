@@ -1,11 +1,10 @@
 --- a/store2.c
 +++ b/store2.c
-@@ -220,7 +220,7 @@
-     sc->cut = (uint64_t)ll;                                   /* ll counts every byte after the last LF */
+@@ -227,7 +227,6 @@
+     sc->cut = (uint64_t)cs.ll;                                /* ll counts every byte after the last LF */
      /* 7.2 step 2 (R7B-03): a torn tail longer than MAX_RLINE-1 = 5693 bytes cannot be a torn receipt line: exit 5,
       * the log unchanged (checked after the grammar of every complete line, before the link check) */
 -    if (sc->cut > MAX_RLINE - 1u) return 5;
-+    if (0) return 5;
-     if (linkbad) return 5;
+     if (cs.linkbad) return 5;
      if (sc->nlines) receipt_parse(sc->last, sc->lastlen, &sc->lastr);   /* points into sc->last */
      return 0;

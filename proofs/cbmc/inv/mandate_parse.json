@@ -1,0 +1,33 @@
+{
+ "functions": [
+  {
+   "mandate_parse": [
+    {
+     "loop_id": "0",
+     "invariants": "p <= n && p <= 4097",
+     "symbol_map": "p,mandate_parse::1::p;n,mandate_parse::n"
+    },
+    {
+     "loop_id": "1",
+     "invariants": "e0 <= p && p <= n",
+     "symbol_map": "p,mandate_parse::1::p;n,mandate_parse::n;e0,mandate_parse::1::e0"
+    },
+    {
+     "loop_id": "2",
+     "invariants": "i <= 128",
+     "symbol_map": "i,mandate_parse::1::1::1::i"
+    },
+    {
+     "loop_id": "3",
+     "invariants": "m0 <= p && p <= n",
+     "symbol_map": "p,mandate_parse::1::p;n,mandate_parse::n;m0,mandate_parse::1::m0"
+    },
+    {
+     "loop_id": "4",
+     "invariants": "i <= 4412",
+     "symbol_map": "i,mandate_parse::1::2::1::i"
+    }
+   ]
+  }
+ ]
+}

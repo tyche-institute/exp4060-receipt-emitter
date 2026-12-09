@@ -189,6 +189,20 @@ static int parse_line(struct scan *sc, const char *line, size_t len, uint8_t pre
     return 0;
 }
 
+/* S-2 (09.12.2026): the byte loop of one chunk, apart from log_scan, with its state in 1 structure, so that each part
+ * is proved on its own. The behaviour of log_scan does not change. */
+struct chunk_st { size_t ll; int over, linkbad; uint64_t prevseq; uint8_t prevhash[32]; struct bstate cur; };
+static int scan_chunk(struct scan *sc, struct chunk_st *cs, char *line, const char *buf, size_t n) {
+    for (size_t i = 0; i < n; i++) {
+        if (buf[i] == '\n') {
+            if (cs->over || parse_line(sc, line, cs->ll, cs->prevhash, &cs->prevseq, &cs->linkbad, &cs->cur)) return 2;
+            cs->ll = 0; cs->over = 0;
+        } else if (cs->ll < MAX_RLINE - 1) line[cs->ll++] = buf[i];   /* a line is at most MAX_BODY + 4414 bytes */
+        else { cs->over = 1; cs->ll++; }
+    }
+    return 0;
+}
+
 int log_scan(const char *path, struct scan *sc) {
     memset(sc, 0, sizeof *sc);
     int fd = open(path, O_RDONLY);
@@ -198,30 +212,23 @@ int log_scan(const char *path, struct scan *sc) {
     sc->exists = 1; sc->size = (uint64_t)st.st_size; sc->empty = st.st_size == 0;
     if (sc->size > MAX_LOG - MAX_RUN_BYTES) { close(fd); return 2; }   /* log full (3.2, 7.2 step 2) */
     static char line[MAX_RLINE]; static char buf[65536];
-    size_t ll = 0; int over = 0, linkbad = 0;
-    uint8_t prevhash[32] = {0}; uint64_t prevseq = 0, total = 0;
-    struct bstate cur; memset(&cur, 0, sizeof cur);
+    struct chunk_st cs; memset(&cs, 0, sizeof cs);            /* ll, over, linkbad, prevseq, prevhash, cur: all 0 */
+    uint64_t total = 0;
     for (;;) {
         ssize_t n = read(fd, buf, sizeof buf);
         if (n < 0) { if (errno == EINTR) continue; close(fd); return 2; }
         if (n == 0) break;
         total += (uint64_t)n;
-        for (ssize_t i = 0; i < n; i++) {
-            if (buf[i] == '\n') {
-                if (over || parse_line(sc, line, ll, prevhash, &prevseq, &linkbad, &cur)) { close(fd); return 2; }
-                ll = 0; over = 0;
-            } else if (ll < sizeof line - 1) line[ll++] = buf[i];   /* a line is at most MAX_BODY + 4414 bytes */
-            else { over = 1; ll++; }
-        }
+        if (scan_chunk(sc, &cs, line, buf, (size_t)n)) { close(fd); return 2; }
     }
     close(fd);
     if (total != sc->size) return 2;                          /* changed while read */
     /* bytes after the last LF (the whole file if none) are a torn tail; counted, cut only at step 9 */
-    sc->cut = (uint64_t)ll;                                   /* ll counts every byte after the last LF */
+    sc->cut = (uint64_t)cs.ll;                                /* ll counts every byte after the last LF */
     /* 7.2 step 2 (R7B-03): a torn tail longer than MAX_RLINE-1 = 5693 bytes cannot be a torn receipt line: exit 5,
      * the log unchanged (checked after the grammar of every complete line, before the link check) */
     if (sc->cut > MAX_RLINE - 1u) return 5;
-    if (linkbad) return 5;
+    if (cs.linkbad) return 5;
     if (sc->nlines) receipt_parse(sc->last, sc->lastlen, &sc->lastr);   /* points into sc->last */
     return 0;
 }

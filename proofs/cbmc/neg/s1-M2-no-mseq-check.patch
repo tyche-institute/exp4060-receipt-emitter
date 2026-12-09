@@ -1,0 +1,10 @@
+--- a/mandate2.c
++++ b/mandate2.c
+@@ -133,7 +133,6 @@
+         if (i && !bytewise_less(m->act[i - 1], m->act[i])) return CR_BAD_FORM;
+         m->nact = i + 1;
+     }
+-    if (m->mseq < 1) return CR_BAD_FORM;
+     if (m->not_before > m->not_after) return CR_BAD_FORM;
+     int none = sp[4].len == 4;                                          /* fr_src none */
+     if (none && (m->fr_id != 0 || memcmp(m->body + sp[5].off, "0000000000000000000000000000000000000000000000000000000000000000", 64)))

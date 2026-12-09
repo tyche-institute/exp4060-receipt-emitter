@@ -1,0 +1,14 @@
+{
+ "functions": [
+  {
+   "scan_chunk": [
+    {
+     "loop_id": "0",
+     "invariants": "i <= n && (cs->over == 0 || cs->over == 1) && (cs->over != 0 || cs->ll <= 5693) && cs->ll <= __CPROVER_loop_entry(cs->ll) + i && sc->nlines <= __CPROVER_loop_entry(sc->nlines) + i && sc->lastlen <= 5693",
+     "assigns": "i, *cs, *sc, __CPROVER_object_whole(line)",
+     "symbol_map": "i,scan_chunk::1::1::i;n,scan_chunk::n;cs,scan_chunk::cs;sc,scan_chunk::sc;line,scan_chunk::line"
+    }
+   ]
+  }
+ ]
+}

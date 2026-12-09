@@ -122,16 +122,16 @@ int mandate_parse(const uint8_t *data, size_t n, struct mandate *m) {
     m->pqd = (uint64_t)(m->body[sp[11].off] - '0');
     m->test = (uint64_t)(m->body[sp[17].off] - '0');
     m->sigs = sp[16].len == 2 ? (m->body[sp[16].off] == 'e' ? SIGS_ED : SIGS_ML) : SIGS_BOTH;
-    /* actions: split the matched array and require strictly increasing names */
-    const char *a = m->body + sp[0].off + 1, *ae = m->body + sp[0].off + sp[0].len - 1;
-    while (a < ae) {
-        const char *q = memchr(a + 1, '"', (size_t)(ae - a - 1));
-        size_t l = (size_t)(q - a - 1);
-        memcpy(m->act[m->nact], a + 1, l); m->act[m->nact][l] = 0;
-        if (m->nact && !bytewise_less(m->act[m->nact - 1], m->act[m->nact])) return CR_BAD_FORM;
-        m->nact++;
-        a = q + 1;
-        if (a < ae && *a == ',') a++;
+    /* actions: the names of the matched array, with the bounds that the grammar's own walk gives (S-1: actions_split,
+     * the walk of value(V_ACTIONS)); require strictly increasing names */
+    struct gspan an[16];
+    size_t aq = sp[0].off;
+    int na = actions_split(m->body, m->blen, &aq, an);
+    if (na < 0) return CR_BAD_FORM;                                    /* cannot happen after gram_match */
+    for (int i = 0; i < na; i++) {
+        memcpy(m->act[i], m->body + an[i].off, an[i].len); m->act[i][an[i].len] = 0;
+        if (i && !bytewise_less(m->act[i - 1], m->act[i])) return CR_BAD_FORM;
+        m->nact = i + 1;
     }
     if (m->mseq < 1) return CR_BAD_FORM;
     if (m->not_before > m->not_after) return CR_BAD_FORM;

@@ -1,0 +1,11 @@
+--- a/mandate2.c
++++ b/mandate2.c
+@@ -129,7 +129,7 @@
+     int na = actions_split(m->body, m->blen, &aq, an);
+     if (na < 0) return CR_BAD_FORM;                                    /* cannot happen after gram_match */
+     for (int i = 0; i < na; i++) {
+-        memcpy(m->act[i], m->body + an[i].off, an[i].len); m->act[i][an[i].len] = 0;
++        memcpy(m->act[i], m->body + an[i].off - 1, an[i].len + 2); m->act[i][an[i].len + 2] = 0;
+         if (i && !bytewise_less(m->act[i - 1], m->act[i])) return CR_BAD_FORM;
+         m->nact = i + 1;
+     }

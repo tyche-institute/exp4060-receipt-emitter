@@ -36,6 +36,8 @@ struct gspan { size_t off, len; };   /* value bytes; for quoted kinds, inside th
 /* matches s[0..n) against { "k1":v1,"k2":v2,... } exactly; returns 1 on match and fills sp[i] */
 int gram_match(const char *s, size_t n, const struct gfield *f, int nf, struct gspan *sp);
 int int_value(const char *s, const struct gspan *sp, uint64_t *v);  /* 0 ok, -1 above 2^53-1 */
+/* the V_ACTIONS array at s[*p]: number of names (0..16) and their spans, *p past ']'; -1 if it does not match (S-1) */
+int actions_split(const char *s, size_t n, size_t *p, struct gspan names[16]);
 
 /* ---------- receipt types (6.2) ---------- */
 enum rtype { T_RUN_START, T_CHECK, T_INTENT, T_OUTCOME, T_REFUSAL, T_RUN_END, T_FAULT, T_NTYPES };

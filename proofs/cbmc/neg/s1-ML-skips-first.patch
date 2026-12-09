@@ -1,0 +1,11 @@
+--- a/mandate2.c
++++ b/mandate2.c
+@@ -145,7 +145,7 @@
+ }
+ 
+ int mandate_lists(const struct mandate *m, const char *name, size_t nl) {
+-    for (int i = 0; i < m->nact; i++) if (strlen(m->act[i]) == nl && !memcmp(m->act[i], name, nl)) return 1;
++    for (int i = 1; i < m->nact; i++) if (strlen(m->act[i]) == nl && !memcmp(m->act[i], name, nl)) return 1;
+     return 0;
+ }
+ 

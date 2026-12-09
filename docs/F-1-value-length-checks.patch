@@ -1,6 +1,6 @@
 --- a/src/v2/receipt2.c
 +++ b/src/v2/receipt2.c
-@@ -104,7 +104,7 @@
+@@ -121,7 +121,7 @@
      case V_ARG:   return quoted(s, n, p, cls_arg, 1, 64, sp);
      case V_ID:    return quoted(s, n, p, cls_arg, 1, 32, sp);   /* [A-Za-z0-9_.-] is the same class */
      case V_NAMEDASH:
@@ -9,7 +9,7 @@
              sp->off = q + 1; sp->len = 1; *p = q + 3; return 1;
          }
          return quoted(s, n, p, cls_name, 1, 32, sp);
-@@ -118,7 +118,7 @@
+@@ -135,7 +135,7 @@
          if (q < n && s[q] >= '0' && s[q] <= '3') { sp->off = q; sp->len = 1; *p = q + 1; return 1; }
          return 0;
      case V_EXPLIT:

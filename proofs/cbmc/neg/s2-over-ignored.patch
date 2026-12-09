@@ -1,0 +1,11 @@
+--- a/store2.c
++++ b/store2.c
+@@ -195,7 +195,7 @@
+ static int scan_chunk(struct scan *sc, struct chunk_st *cs, char *line, const char *buf, size_t n) {
+     for (size_t i = 0; i < n; i++) {
+         if (buf[i] == '\n') {
+-            if (cs->over || parse_line(sc, line, cs->ll, cs->prevhash, &cs->prevseq, &cs->linkbad, &cs->cur)) return 2;
++            if (parse_line(sc, line, cs->ll, cs->prevhash, &cs->prevseq, &cs->linkbad, &cs->cur)) return 2;
+             cs->ll = 0; cs->over = 0;
+         } else if (cs->ll < MAX_RLINE - 1) line[cs->ll++] = buf[i];   /* a line is at most MAX_BODY + 4414 bytes */
+         else { cs->over = 1; cs->ll++; }

@@ -1,20 +1,23 @@
 # Findings
 
-No run found an error that the program can reach. The proofs did lead to 1 hardening patch, 1 observation and 2
-proposals. The source in `src/v2/` is the revision that was proven; none of the changes below is applied to it.
+No run found an error that the program can reach. The proofs did lead to 1 hardening patch, 1 observation, 2
+changes of the source and 1 limit of the tool. S-1 and S-2 are applied in version 1.1.0 (the source in `src/v2/`);
+F-1 is not.
 
 ## F-1: `value()` relies on its caller for `*p <= n`
 
-`value()` in `receipt2.c` checks a length as `q + 9 <= n` (line 121) and `q + 3 <= n` (line 107). If the start
-position `q` is close to 2^64 the sum wraps around, the check passes, and the function reads outside the buffer. CBMC
-gives the counterexample `q = 2^64 - 6`, `n = 0`.
+`value()` in `receipt2.c` checks a length as `q + 9 <= n` (line 138; line 121 in 1.0.0) and `q + 3 <= n` (line 124;
+line 107 in 1.0.0). If the start position `q` is close to 2^64 the sum wraps around, the check passes, and the
+function reads outside the buffer. CBMC gives the counterexample `q = 2^64 - 6`, `n = 0`.
 
 The program cannot reach this. The only caller, `gram_match`, establishes `*p <= n` before every call. With that
 precondition both rows are proven (`value-EXPLIT-pre`, `value-NAMEDASH-pre`). The rows without the precondition
-(`value-EXPLIT`, `value-NAMEDASH`) stay in the whole-function table as FAILED, as the record of this finding.
+(`value-EXPLIT`, `value-NAMEDASH`) stay in the whole-function table as FAILED, as the record of this finding. These
+rows were run on the source of 1.0.0; the 2 lines are the same in 1.1.0.
 
 `docs/F-1-value-length-checks.patch` changes 2 lines to `q <= n && n - q >= 9` and `q <= n && n - q >= 3`: the same
-logic with no wrap-around for any `q`. With the patch both rows are proven without the precondition on CBMC 6.11.0.
+logic with no wrap-around for any `q`. With the patch both rows are proven without the precondition on CBMC 6.11.0 (on the source of 1.0.0;
+the patch is regenerated for 1.1.0 and applies without offset).
 
 ## O-1: the early length check of `receipt_parse` does not protect memory
 
@@ -22,26 +25,49 @@ logic with no wrap-around for any `q`. With the patch both rows are proven witho
 bytes, so the check never refuses a line that would have passed the grammar. It is an early, cheap refusal. A copy of
 the source without it is still proven. Nothing to change.
 
-## S-1: a change that would make `mandate_parse` provable by parts
+## S-1: `mandate_parse` proven by parts (applied in 1.1.0)
 
-After the grammar has matched, `mandate_parse` (`mandate2.c`, lines 127 to 137) walks the action array a second time
-with its own loop. That the walk is safe follows from the shape of the array, and the shape is proven only together
-with the action-array kind of `value()`, whose formula the solver has not finished. Proposal: let `value()` record the
-bounds of the names it already finds, and let `mandate_parse` use them. The second parse disappears, and the proof
-rests on the proven contract of `quoted()`.
+In 1.0.0, after the grammar had matched, `mandate_parse` walked the action array a second time with its own loop
+(`memchr` for each closing quote). That the walk was safe followed from the shape of the array, and the shape was
+proven only together with the action-array kind of `value()`, whose formula (51.6 million variables) the solver did
+not finish: MiniSat gave no answer in 6 hours, CaDiCaL ran out of memory at 80 GB.
 
-## S-2: a change that would make `log_scan` provable by parts
+In 1.1.0 the new function `actions_split()` is the only walk over the array; `value()` calls it, and `mandate_parse`
+copies the names by the bounds it returns. `actions_split` is proven against a contract in witness form (row
+`actions_split`); the contract of `value()` for this kind then states only the brackets (row `value-ACTIONS`, 23 s);
+the grammar row of the member `actions` is proven on that contract (`gram_match-G_M-00`); `mandate_parse` is proven
+at full size with every callee replaced by its proven contract (row `mandate_parse`), and its 2 helpers on their own
+(`bytewise_less`, `mandate_lists`). 8 seeded defects, at least 1 for each of these proofs, fail on their properties.
 
-The loop over the bytes of a chunk sits inside `log_scan` (`store2.c`, lines 209 to 216), next to 2 static buffers of
-65,536 and 5,694 bytes, so CBMC sees them only as a whole: 8 attempts gave 23.5 to 30.1 million variables and ran out
-of memory or time. Proposal: move the chunk loop into a function of its own with its state in 1 structure. Then that
-function is proven against a contract on a chunk of any length, and `log_scan` is proven with a stub in its place.
-The behaviour does not change.
+## S-2: `log_scan` proven by parts (applied in 1.1.0)
+
+In 1.0.0 the loop over the bytes of a chunk sat inside `log_scan`, next to 2 static buffers of 65,536 and 5,694 bytes,
+so CBMC saw them only as a whole: 8 attempts gave 23.5 to 30.1 million variables and ran out of memory or time.
+
+In 1.1.0 the chunk loop is the function `scan_chunk()`, with its state in 1 structure. Proof A (row `scan_chunk`):
+any chunk of 1 to 65,536 bytes and any state `log_scan` can hand it, with `parse_line` replaced by its proven
+contract. Proof B (row `log_scan`): any file the stubs of `b05_io_stubs.h` can produce, with `scan_chunk` replaced by
+the contract of A; it needs the CBMC option `--slice-formula` (without it no answer in 30 minutes). 3 negative tests
+fail on their properties.
+
+## H-28: a bound that CBMC does not check
+
+A write through a pointer into a row of a 2-dimensional array inside a structure (`m->act[i][k]`) is checked only
+against the bounds of the whole object, not of the row. A seeded defect that writes the terminating NUL 1 byte past
+a name row is therefore not caught. In `mandate_parse` that bound rests on the contract of `actions_split` (a name is
+1 to 32 bytes, a row 33 bytes); the copy of a name into its row is checked by the model of `memcpy` in the proof, and
+a seeded copy of 34 bytes is caught.
 
 ## Notes on the method
 
+- **Loop invariants from a file.** All loop invariants, those of S-2 included, are given to `goto-instrument` in
+  `proofs/cbmc/inv/*.json`; the file can state `assigns` clauses and `__CPROVER_loop_entry`. The board source carries
+  no text for CBMC. The cost: an invariant names variables by the internal names of CBMC (for example
+  `scan_chunk::1::1::i`), so a change of the source that moves them stops the run at the contract step.
+- **Unwind limits name loops by function (H-27).** A change of the source moves its lines, so `tools/mk-modular-tsv.py`
+  names each loop by the function it is in, not by its line.
 - **A single-witness invariant cannot prove "every byte at once".** The loop of `quoted()` is replaced by an invariant
-  that speaks about 1 witness byte. That proves "every byte is in its class" for 1 call. The contract of the
+  that speaks about 1 witness byte. That proves "every byte is in its class" for 1 call. In 1.0.0 the contract of the
   action-array kind walks every byte of every name, and under that invariant CBMC reports a counterexample that the
   real program cannot produce. The right form replaces `quoted()` in the caller by a stub that grants the class of
   every byte (`proofs/cbmc/value_actions_harness.c`).

@@ -1,0 +1,11 @@
+--- a/receipt2.c
++++ b/receipt2.c
+@@ -149,7 +149,7 @@
+     case V_ACTIONS: {                                /* 4.2 row 1 (S-1: the walk is actions_split) */
+         struct gspan d[16];
+         if (actions_split(s, n, &q, d) < 0) return 0;
+-        sp->off = *p; sp->len = q - *p; *p = q;
++        sp->off = *p; sp->len = q - *p - 1; *p = q;
+         return 1;
+     }
+     }

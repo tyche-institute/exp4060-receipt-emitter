@@ -1,0 +1,11 @@
+--- a/mandate2.c
++++ b/mandate2.c
+@@ -78,7 +78,7 @@
+ static int bytewise_less(const char *a, const char *b) {             /* strictly increasing bytewise (4.2 row 1) */
+     size_t la = strlen(a), lb = strlen(b), l = la < lb ? la : lb;
+     int c = memcmp(a, b, l);
+-    return c < 0 || (c == 0 && la < lb);
++    return c < 0 || (c == 0 && la <= lb);
+ }
+ 
+ int mandate_parse(const uint8_t *data, size_t n, struct mandate *m) {

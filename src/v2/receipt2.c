@@ -86,6 +86,23 @@ static int quoted(const char *s, size_t n, size_t *p, int (*cls)(unsigned char),
     return 1;
 }
 
+/* 4.2 row 1, the actions array \[("[a-z0-9_]{1,32}"(,"[a-z0-9_]{1,32}"){0,15})?\] at s[*p]: the only walk over it (S-1).
+ * On a match: returns the number of names (0..16), names[0..count) are their spans (inside the quotes) and *p is past
+ * the ']'. Otherwise -1, *p unchanged. value(V_ACTIONS) and mandate_parse both use it. */
+int actions_split(const char *s, size_t n, size_t *p, struct gspan names[16]) {
+    size_t q = *p;
+    if (q >= n || s[q] != '[') return -1;
+    q++;
+    if (q < n && s[q] == ']') { *p = q + 1; return 0; }
+    for (int k = 0; k < 16; k++) {
+        if (!quoted(s, n, &q, cls_name, 1, 32, &names[k])) return -1;
+        if (q < n && s[q] == ']') { *p = q + 1; return k + 1; }
+        if (q >= n || s[q] != ',') return -1;
+        q++;
+    }
+    return -1;                                       /* a 17th element */
+}
+
 static int value(const char *s, size_t n, size_t *p, const struct gfield *f, struct gspan *sp) {
     size_t q = *p;
     switch (f->kind) {
@@ -129,18 +146,11 @@ static int value(const char *s, size_t n, size_t *p, const struct gfield *f, str
             }
         }
         return 0;
-    case V_ACTIONS: {                                /* 4.2 row 1 */
-        if (q >= n || s[q] != '[') return 0;
-        sp->off = q; q++;
-        if (q < n && s[q] == ']') { sp->len = 2; *p = q + 1; return 1; }
-        struct gspan d;
-        for (int k = 0; k < 16; k++) {
-            if (!quoted(s, n, &q, cls_name, 1, 32, &d)) return 0;
-            if (q < n && s[q] == ']') { sp->len = q + 1 - sp->off; *p = q + 1; return 1; }
-            if (q >= n || s[q] != ',') return 0;
-            q++;
-        }
-        return 0;                                    /* a 17th element */
+    case V_ACTIONS: {                                /* 4.2 row 1 (S-1: the walk is actions_split) */
+        struct gspan d[16];
+        if (actions_split(s, n, &q, d) < 0) return 0;
+        sp->off = *p; sp->len = q - *p; *p = q;
+        return 1;
     }
     }
     return 0;

@@ -1,6 +1,6 @@
 --- a/receipt2.c
 +++ b/receipt2.c
-@@ -94,7 +94,7 @@
+@@ -111,7 +111,7 @@
          if (s[q] == '0') { sp->off = q; sp->len = 1; *p = q + 1; return 1; }
          if (s[q] < '1' || s[q] > '9') return 0;
          sp->off = q;

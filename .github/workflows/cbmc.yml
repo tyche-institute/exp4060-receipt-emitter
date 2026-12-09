@@ -1,6 +1,7 @@
 # CBMC proofs of the exp4060 receipt emitter: the rows of proofs/cbmc/ci-rows.txt on every change.
 # These are the rows of proofs/cbmc/modular.tsv that finished in 120 s or less in the recorded full run
-# (results/modular-6.11.0/). The full set takes about 40 CPU-hours and up to 12 GB per run: see README.md, "Reproduce".
+# (results/modular-6.11.0-src-54287781/). The full set takes about 21 CPU-hours and up to 24 GB per run: see README.md,
+# "Reproduce".
 # The CBMC package is pinned by SHA-256; the job stops if the downloaded file differs.
 name: cbmc-proofs
 on:

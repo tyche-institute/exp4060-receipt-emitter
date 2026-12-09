@@ -6,7 +6,7 @@ The emitter source is NOT edited: an invariant is attached to a loop by (functio
 function's variables through a symbol map. CBMC accepts only a side-effect-free C expression there (no call), so the
 readable pieces are assembled here and the JSON is generated; both are kept in git. Loop numbers come from
 goto-instrument --show-loops on the binary before the contracts are applied (receipt2.c, store2.c, mandate2.c lines
-are given next to each loop).
+are given next to each loop, as of the source tree they were written for).
 
 Rules in every invariant:
   * no subtraction: the expression parser turns a - b into a + -b, and the unsigned-overflow check then fails on it;
@@ -54,23 +54,45 @@ RP = [
     {"loop_id": "3", "invariants": "i <= 4412", "symbol_map": "i,receipt_parse::1::4::1::i"},
 ]
 
-# ---- log_scan() of store2.c (P-S6). Loop 0 = the byte loop (store2.c line 209), loop 1 = the read loop (line 204).
-# total == bytes returned by read() so far (ghost b05_read_total of b05_io_stubs.h, at most B05_MAX_FILE = 2^40);
-# every complete line and the current partial line came out of those bytes, so nlines + ll <= total (no counter can
-# wrap); a line that is not "over" fits line[] with room for nothing more (ll <= MAX_RLINE - 1 = 5693); prevseq is the
-# seq of a parsed line (<= INT_MAX53), so prevseq + 1 cannot wrap; lastlen is the length of a parsed line.
-# The separate "<= total" conjuncts keep every sum below 2^41, so no sum in the invariant can wrap either.
-LS_COMMON = ("total == b05_read_total && b05_read_total <= 1099511627776 && ll <= total && sc->nlines <= total && "
-             "(over == 0 || over == 1) && (over != 0 || ll <= 5693) && prevseq <= 9007199254740991 && sc->lastlen <= 5693")
-LS_SYMS = ("total,log_scan::1::total;b05_read_total,b05_read_total;ll,log_scan::1::ll;sc,log_scan::sc;"
-           "over,log_scan::1::over;prevseq,log_scan::1::prevseq")
-LS = [
-    {"loop_id": "0",
-     "invariants": "0 <= i && i <= n && n <= 65536 && sc->nlines + ll + n <= total + i && " + LS_COMMON,
-     "symbol_map": "i,log_scan::1::4::1::2::i;n,log_scan::1::4::1::n;" + LS_SYMS},
-    {"loop_id": "1",
-     "invariants": "sc->nlines + ll <= total && " + LS_COMMON,
-     "symbol_map": LS_SYMS},
+# ---- S-2 (lab revision 15, 09.12.2026): the byte loop of log_scan() is scan_chunk() of store2.c, its state is
+# struct chunk_st (cs). Proof A (row scan_chunk): the byte loop; proof B (row log_scan, P-S6): the read loop, with
+# scan_chunk() replaced by the contract that A proves. Until revision 14 both loops were in log_scan() and 1 json held
+# them (loop 0 = the byte loop, loop 1 = the read loop); that proof did not fit in memory (23.5-30.1 M variables).
+# The invariants are those of the S-2 prototype (s2-prototype/, 08.12.2026), which had them in the source under
+# B05_S2_CONTRACTS; since revision 15 they are here, so the board source carries no CBMC text. An "assigns" clause is
+# given for both loops: DFCC did not infer that the parse_line stub writes into *cs (prototype, error 1), nor errno and
+# the read counter of the read() stub (error 2).
+# A: every scan of a chunk starts from a state that log_scan can hand it; ll and nlines grow by at most i (1 per byte),
+# a line that is not "over" fits line[] (ll <= MAX_RLINE - 1 = 5693), prevseq <= INT_MAX53 (so prevseq + 1 cannot
+# wrap in parse_line), lastlen is the length of a parsed line.
+SC = [{"loop_id": "0",
+       "invariants": ("i <= n && (cs->over == 0 || cs->over == 1) && (cs->over != 0 || cs->ll <= 5693) && "
+                      "cs->ll <= __CPROVER_loop_entry(cs->ll) + i && sc->nlines <= __CPROVER_loop_entry(sc->nlines) + i && "
+                      "cs->prevseq <= 9007199254740991 && sc->lastlen <= 5693"),
+       "assigns": "i, *cs, *sc, __CPROVER_object_whole(line)",
+       "symbol_map": "i,scan_chunk::1::1::i;n,scan_chunk::n;cs,scan_chunk::cs;sc,scan_chunk::sc;line,scan_chunk::line"}]
+# B: total == bytes returned by read() so far (ghost b05_read_total of b05_io_stubs.h, at most B05_MAX_FILE = 2^40);
+# every complete line and the open line came out of those bytes (nlines, ll <= total: no counter can wrap).
+LS = [{"loop_id": "0",
+       "invariants": ("total == b05_read_total && b05_read_total <= 1099511627776 && (cs.over == 0 || cs.over == 1) && "
+                      "(cs.over != 0 || cs.ll <= 5693) && cs.ll <= total && sc->nlines <= total && "
+                      "cs.prevseq <= 9007199254740991 && sc->lastlen <= 5693"),
+       "assigns": ("total, cs, *sc, __CPROVER_object_whole(line), __CPROVER_object_whole(buf), b05_read_total, "
+                   "__CPROVER_errno"),
+       "symbol_map": ("total,log_scan::1::total;b05_read_total,b05_read_total;cs,log_scan::1::cs;sc,log_scan::sc;"
+                      "line,log_scan::1::line;buf,log_scan::1::buf;__CPROVER_errno,__CPROVER_errno")}]
+
+# ---- S-1 (lab revision 15): mandate_parse() of mandate2.c, row mandate_parse (P-M1, DFCC). The 5 long loops: the
+# body (up to 4 097 bytes), the ED line and the ML line (up to n), the 128 hex digits and the 4 412 base64url characters.
+# From the S-1 prototype (s1-prototype/inv-mandate_parse.json, 08.12.2026), unchanged.
+MP = [
+    {"loop_id": "0", "invariants": "p <= n && p <= 4097", "symbol_map": "p,mandate_parse::1::p;n,mandate_parse::n"},
+    {"loop_id": "1", "invariants": "e0 <= p && p <= n",
+     "symbol_map": "p,mandate_parse::1::p;n,mandate_parse::n;e0,mandate_parse::1::e0"},
+    {"loop_id": "2", "invariants": "i <= 128", "symbol_map": "i,mandate_parse::1::1::1::i"},
+    {"loop_id": "3", "invariants": "m0 <= p && p <= n",
+     "symbol_map": "p,mandate_parse::1::p;n,mandate_parse::n;m0,mandate_parse::1::m0"},
+    {"loop_id": "4", "invariants": "i <= 4412", "symbol_map": "i,mandate_parse::1::2::1::i"},
 ]
 
 # ---- negative tests (rows neg-* of modular.tsv): each must make CBMC FAIL, so the checks are not vacuous.
@@ -78,17 +100,20 @@ LS = [
 NEG_QUOTED_STRONG = dict(QUOTED_0, invariants=QUOTED_0["invariants"].replace("q <= n", "q < n", 1))
 # too weak: without the class of the witness byte the span cannot be shown to be in the class after the loop
 NEG_QUOTED_WEAK = dict(QUOTED_0, invariants="st <= q && q <= n")
-# without "prevseq <= INT_MAX53" the step case cannot exclude prevseq + 1 wrapping in parse_line
-NEG_LS = [dict(x, invariants=x["invariants"].replace(" && prevseq <= 9007199254740991", "")) for x in LS]
-assert NEG_QUOTED_STRONG["invariants"] != QUOTED_0["invariants"] and all(a["invariants"] != b["invariants"] for a, b in zip(NEG_LS, LS))
+# without "prevseq <= INT_MAX53" the step case cannot exclude prevseq + 1 wrapping in parse_line (since revision 15 on
+# the byte loop of scan_chunk; until then on both loops of log_scan)
+NEG_SC = [dict(x, invariants=x["invariants"].replace(" && cs->prevseq <= 9007199254740991", "")) for x in SC]
+assert NEG_QUOTED_STRONG["invariants"] != QUOTED_0["invariants"] and all(a["invariants"] != b["invariants"] for a, b in zip(NEG_SC, SC))
 
 FILES = {
     "quoted.json": {"quoted": [QUOTED_0]},
     "receipt_parse.json": {"receipt_parse": RP},
+    "scan_chunk.json": {"scan_chunk": SC},
     "log_scan.json": {"log_scan": LS},
+    "mandate_parse.json": {"mandate_parse": MP},
     "neg-quoted-strong.json": {"quoted": [NEG_QUOTED_STRONG]},
     "neg-quoted-weak.json": {"quoted": [NEG_QUOTED_WEAK]},
-    "neg-log_scan-noprevseq.json": {"log_scan": NEG_LS},
+    "neg-scan_chunk-noprevseq.json": {"scan_chunk": NEG_SC},
 }
 
 def main(outdir):

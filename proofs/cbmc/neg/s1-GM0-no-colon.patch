@@ -1,0 +1,12 @@
+--- a/receipt2.c
++++ b/receipt2.c
+@@ -162,8 +162,7 @@
+     for (int i = 0; i < nf; i++) {
+         if (i && (p >= n || s[p++] != ',')) return 0;
+         size_t kl = strlen(f[i].key);
+-        if (p + kl + 3 > n || s[p] != '"' || memcmp(s + p + 1, f[i].key, kl) || s[p + 1 + kl] != '"' ||
+-            s[p + 2 + kl] != ':') return 0;
++        if (p + kl + 3 > n || s[p] != '"' || memcmp(s + p + 1, f[i].key, kl) || s[p + 1 + kl] != '"') return 0;
+         p += kl + 3;
+         if (!value(s, n, &p, &f[i], &sp[i])) return 0;
+     }

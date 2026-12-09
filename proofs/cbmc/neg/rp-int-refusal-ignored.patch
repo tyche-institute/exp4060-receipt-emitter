@@ -1,6 +1,6 @@
 --- a/receipt2.c
 +++ b/receipt2.c
-@@ -308,7 +308,7 @@
+@@ -318,7 +318,7 @@
          for (int i = 0; i < GR[t].n; i++) {
              const struct gfield *f = &GR[t].f[i];
              uint64_t v = 0;

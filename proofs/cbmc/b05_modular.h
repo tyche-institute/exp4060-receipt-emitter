@@ -36,7 +36,9 @@ static inline int b05_value_bytes(const char *s, const struct gfield *f, const s
     if (b05_wit_k < sp->len && !b05_value_char(s, f->kind, sp, b05_wit_k)) return 0;
     if (B05_SHORT_FOR(f) && !b05_value_short_ok(s, f->kind, sp)) return 0;
     if (f->kind == V_ENUM && !b05_enum_is_option(s, sp, f->opts)) return 0;
-    if (f->kind == V_ACTIONS && !b05_actions_wellformed(s, sp->off, sp->len)) return 0;
+    /* S-1: an actions array is bracketed; its structure and the bounds of its names are the contract of actions_split
+     * (s1-prototype/s1_contracts.h), which value(V_ACTIONS) calls -- no walk over the array in the contract of value() */
+    if (f->kind == V_ACTIONS && (s[sp->off] != '[' || s[sp->off + sp->len - 1] != ']')) return 0;
     return 1;
 }
 /* b05_value_layout of b05_contracts.h, split: the arithmetic (no byte read) and the 2 quotes of a quoted kind */
