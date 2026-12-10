@@ -191,7 +191,8 @@ carry.
 
 Every version is archived on Zenodo. To cite the work as a whole, use the concept DOI
 [10.5281/zenodo.24971082](https://doi.org/10.5281/zenodo.24971082), which resolves to the latest version. Version
-1.1.0 is [10.5281/zenodo.25014510](https://doi.org/10.5281/zenodo.25014510); version 1.0.0 is
+1.2.0 is [10.5281/zenodo.25070439](https://doi.org/10.5281/zenodo.25070439); version 1.1.0 is
+[10.5281/zenodo.25014510](https://doi.org/10.5281/zenodo.25014510); version 1.0.0 is
 [10.5281/zenodo.24971083](https://doi.org/10.5281/zenodo.24971083).
 
 ## License
