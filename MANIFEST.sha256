@@ -1,9 +1,8 @@
 db82cbbd921633da0b5aeb93212f7e2c9e113e6795752119e30ea021f262e2b9  ./.github/workflows/cbmc.yml
 47ae7c590da795e9ab7e9c684617b1c811e82bb6bf8b4525ef14542bcf3cf4ab  ./LICENSE
-411e8e3a3fa5abf0e679a38fd5ef017c825e924cf82a0bb42b329230e4ad7b3e  ./README.md
-c14e31be405d44a1312fbefc354b0b7f7a1b86c60404de749fd6cd9889116f71  ./docs/F-1-value-length-checks.patch
-cbba3028f964c7bbc2d31d9ce62dac0d057668d91f7dddd82c9718e26f44c17e  ./docs/FINDINGS.md
-b2d7b537b6bc6757dc0b99c52e314ebd4712a5b262f0d930a1acd35b254f4452  ./docs/PROPERTIES.md
+f837741863807b9e8b79ed32174d1524abda11b340aba4608c132d4c526c3c33  ./README.md
+92b610c4d7f604bab2d741c1c3cd4f66b874837e30fe2fa04389e52d58c2ddd6  ./docs/FINDINGS.md
+f8c6c4b654db8a51a0bbab83173ae3b3acdd630f4d35311cebf2b250cd393ce7  ./docs/PROPERTIES.md
 02f93560b82968eda0273f6054140977d0a94decf3785da214ceb037163ad8e9  ./proofs/cbmc/b05_cbmc.h
 777da5a7e00dbd56a202575490fd5c8bba594c6e6b5317fee011ea7e12436d57  ./proofs/cbmc/b05_contracts.h
 6eb9bd5f9139b2d44daaf7a69048f680e47fbc457ea1bdabd6dec91a8ba2635d  ./proofs/cbmc/b05_io_stubs.h
@@ -68,6 +67,9 @@ fbd7af83753664a63105704d41f4d067636229445bdfd1d385b24d3372983a94  ./proofs/cbmc/
 5c686d21ef1703158c094d2b3f563e2be2bdd799d73c2e9368a2046eca5221a1  ./results/RESULTS.md
 4bbdfe8c662d59f6e8b999bd9e6cb7019ebcea50bc4637b798a09043ae45d1d1  ./results/cbmc-6.11.0/RESULTS.md
 c063fd29316911380fbf9a45821e0aa46c5d3e0aa6909864ed02fbf200b2dd43  ./results/cbmc-6.11.0/results.tsv
+912ed84e27ef1dc10d5e224b77dfbbfb4c4f45b7f6e574bbfd5fcdbd6bab9632  ./results/modular-6.11.0-src-36c1d936/RESULTS.md
+c993463a30e98a4627a9770f4133827214e6199f84025d22b57d9b1069d4e9ec  ./results/modular-6.11.0-src-36c1d936/f1-whole-function.tsv
+5fde3684a0ede99c0078d6cf0eb4cdb3e24494c4fd411523f483b3b142fe725b  ./results/modular-6.11.0-src-36c1d936/results.tsv
 81bc9d216fc67caeaa769e8c2573c65a0ecb07e2131a7d22cc88783a0e6dfaa5  ./results/modular-6.11.0-src-54287781/RESULTS.md
 56551968abcf59fbabe57fd0a934a4c2079ad3e0d807479d5743ffb741c295cb  ./results/modular-6.11.0-src-54287781/results.tsv
 21e6085edb4d163b014f44782956e81f580c12138c52102dc84a410937a52ecc  ./results/modular-6.11.0/RESULTS.md
@@ -83,7 +85,7 @@ d47a725c9d44fef427f450ea0022946e0067d7d977c4c9bcb22ca7357a89b3f8  ./src/v2/manda
 9e7e32a186565c64af923faba3578a9f0223ac4deed0f8ee8b661bd0cbb8ef0d  ./src/v2/pq65.c
 bb0e8efd0052e6b467b84ccf6f807f7911e3dae8f5301f739129c223a8dc3ad8  ./src/v2/pq65.h
 54ef6ee802e9e18f42eb286f538d0c669106779edaa72e19a9bf1dcb5c4d3e50  ./src/v2/pq65_mldsa_config.h
-d30ea9ed5ff3ee6ff9ce5bbc29cceb408fddc9dee6f8ac5778ea50780cc378d4  ./src/v2/receipt2.c
+1ed0ef048acf0105d05c20b0e5bdc3aee73429e8f9832a5ab213a541f8ae5d02  ./src/v2/receipt2.c
 37b5f57f8a48758b2e56e7edb2f0181095be46a3cd09474bbf204c2cc9e9ad9a  ./src/v2/receipt2.h
 a3d8111c70043b0fe09ecdebcd64843074dba9870ce6be359fafc2e3b24a5b4d  ./src/v2/store2.c
 2e62498cc0204b05c5d3e649fdfc347f294a4a88abcc6922b243b56e0a075114  ./src/v2/store2.h
@@ -91,5 +93,5 @@ a3d8111c70043b0fe09ecdebcd64843074dba9870ce6be359fafc2e3b24a5b4d  ./src/v2/store
 f703b8689d2bea4bf9925771ca7d9fcd11c93406b355190485aaefb8eaf784c2  ./tools/get-cbmc.sh
 ab1203c27aca23ad6fd0f62f095bb5c32083e6170b47a7e691d88712782cc7ce  ./tools/mk-modular-tsv.py
 384eea255b62472e15f281cfbe4d756fc40600af03ea1b0777e31f75ccc5f8f1  ./tools/resolve-unwind.py
-e943530ea1d3c9964293205339332871f6385e15dc83d19dbf7b21c9ffb1cdd9  ./tools/run-modular.sh
+8a9a3b5fd6f9714662b1aa2f255ba29bb44df2556eaf1e65ebd83240b218c1c6  ./tools/run-modular.sh
 dfa232846402ecbbab30097c0b159301dd45a9858a270f8849d3db0badf2b899  ./tools/run-proofs.sh

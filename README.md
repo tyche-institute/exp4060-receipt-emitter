@@ -4,8 +4,9 @@ This repository holds the board program of **exp4060**, a research experiment on
 **ESA OPS-SAT Space Lab**, together with machine-checked proofs about the parts of that program that read and write
 receipts. The experiment is registered as *Bounded mandates and verifiable action receipts on a payload computer*.
 
-**Version 1.1.0:** every row of the proof table holds; no row is open. The source carries 2 changes made for the
-proofs (S-1 and S-2, section "Changes in 1.1.0"); the behaviour of the program does not change.
+**Version 1.2.0:** every row of the proof table holds; no row is open. The source carries 2 changes made for the
+proofs in 1.1.0 (S-1 and S-2) and, since 1.2.0, the hardening patch F-1 (section "Changes in 1.2.0"); the behaviour
+of the program does not change.
 
 The board program does one thing. Before every action it checks a signed, time-bounded *mandate* from the ground. If
 the mandate allows the action, the program performs it and writes a signed *receipt*; if not, it refuses and writes a
@@ -23,7 +24,8 @@ nothing here is a statement about any binary that flies. A proof is about one re
 ## What is proven
 
 Source revision: `src/v2/`, SHA-256 of the 8 files `config2.h receipt2.h receipt2.c store2.h store2.c mandate2.h
-mandate2.c emitter2.c` concatenated in that order begins `b554031640781dcf` (version 1.0.0: `41998c02516dc08d`).
+mandate2.c emitter2.c` concatenated in that order begins `3baf0573d1f502e6` (version 1.1.0: `b554031640781dcf`;
+version 1.0.0: `41998c02516dc08d`).
 Tool: CBMC 6.11.0. Checks switched on in every run: array bounds, pointer validity, pointer overflow, signed and
 unsigned integer overflow, division by zero, undefined shifts, and unwinding assertions on every loop that is not
 replaced by an invariant.
@@ -46,10 +48,26 @@ replaced by an invariant.
 In numbers: the modular run on this source has 191 rows, 174 proofs and 17 negative tests. All 174 proofs hold. Each
 of the 17 negative tests (a wrong invariant or a defect seeded into a copy of the source) failed on the property it
 was written to break, as it must. Each of the 64 reachability runs reached every one of its points. The table is in
-`results/modular-6.11.0-src-54287781/`; the property list with more detail is in `docs/PROPERTIES.md`.
+`results/modular-6.11.0-src-36c1d936/`; the property list with more detail is in `docs/PROPERTIES.md`.
 
 No run found an error that the program can reach. That sentence is not "the program has no errors": it covers only
 the rows of the tables, within their limits.
+
+## Changes in 1.2.0
+
+The hardening patch F-1 is now in the source (`receipt2.c`, 2 lines). `value()` checked 2 lengths as `q + 3 <= n`
+and `q + 9 <= n`; for a start position `q` close to 2^64 the sum wraps around. The checks now read
+`q <= n && n - q >= 3` and `q <= n && n - q >= 9`. The program never calls `value()` with such a `q`: its only caller,
+`gram_match()`, gives `*p <= n`, and for `q <= n` the old and the new form agree. So the behaviour does not change;
+what changes is that the proof of `value()` no longer needs that precondition from its caller (`docs/FINDINGS.md`,
+F-1).
+
+Evidence that the behaviour is the same: the side-by-side tests of 1.1.0 (3 x 1,000,000 generated mandates, 3 x 3,001
+generated log files) gave byte-identical results for the source of 1.1.0 and that of 1.2.0, and the native tests of
+the board program (453) pass. The 2 whole-function rows that recorded the finding, `value-EXPLIT` and
+`value-NAMEDASH`, are now proven without the precondition
+(`results/modular-6.11.0-src-36c1d936/f1-whole-function.tsv`). The modular table was run again on this source: the
+same 191 rows, each with its expected result.
 
 ## Changes in 1.1.0
 
@@ -72,7 +90,7 @@ written by `tools/gen-loop-contracts.py`; the source carries no text for CBMC.
 
 The whole-function tables (`results/`, `results/cbmc-6.11.0/`) were recorded on the source of 1.0.0 and were not run
 again. The functions that only they cover (`hexdec`, `hexenc`, `b64u_*`, the receipt builder, `cose_prefix`,
-`signed_bytes`, the static helpers of `emitter2.c`) are byte for byte the same in 1.1.0.
+`signed_bytes`, the static helpers of `emitter2.c`) are byte for byte the same in 1.1.0 and 1.2.0.
 
 ## What is not proven
 
@@ -86,8 +104,8 @@ again. The functions that only they cover (`hexdec`, `hexenc`, `b64u_*`, the rec
   authors; we call it through `pq65.c`), the verifier child process (`fork`, `pipe`, `poll`), and `main()`.
 - **The link between this source and any binary.**
 
-`docs/FINDINGS.md` describes the 1 hardening patch the proofs led to (not applied) and the 2 changes S-1 and S-2
-(applied in 1.1.0).
+`docs/FINDINGS.md` describes the 1 hardening patch the proofs led to (F-1, applied in 1.2.0) and the 2 changes S-1
+and S-2 (applied in 1.1.0).
 
 ## Layout
 
@@ -96,8 +114,8 @@ again. The functions that only they cover (`hexdec`, `hexenc`, `b64u_*`, the rec
 | `src/v2/` | the board program, format version 2: 6 C files (2,277 lines) and 8 headers; test keys only |
 | `proofs/cbmc/` | harnesses, contract stubs, loop invariants (`inv/`), seeded defects for the negative tests (`neg/`), and the 2 row tables `proofs.tsv` and `modular.tsv` |
 | `tools/` | the scripts that run the rows and write the tables |
-| `results/` | the recorded tables: the modular run on the source of 1.1.0 (`results/modular-6.11.0-src-54287781/`); for the source of 1.0.0, the modular run (`results/modular-6.11.0/`) and the whole-function runs on CBMC 5.95.1 (`results/`) and 6.11.0 (`results/cbmc-6.11.0/`) |
-| `docs/` | the property list, the findings, and the hardening patch |
+| `results/` | the recorded tables: the modular run on the source of 1.2.0 (`results/modular-6.11.0-src-36c1d936/`, with the 4 whole-function rows of F-1 in `f1-whole-function.tsv`) and on the source of 1.1.0 (`results/modular-6.11.0-src-54287781/`); for the source of 1.0.0, the modular run (`results/modular-6.11.0/`) and the whole-function runs on CBMC 5.95.1 (`results/`) and 6.11.0 (`results/cbmc-6.11.0/`) |
+| `docs/` | the property list and the findings |
 | `.github/workflows/cbmc.yml` | the automatic check |
 
 ## Reproduce
@@ -105,14 +123,14 @@ again. The functions that only they cover (`hexdec`, `hexenc`, `b64u_*`, the rec
 You need Linux, `gcc`, the OpenSSL headers (`libssl-dev`), `bc`, `python3`, and CBMC 6.11.0.
 
 ```bash
-# the automatic check: 98 rows, each 120 s or less in the recorded run
+# the automatic check: 98 rows, each 120 s or less in the recorded run of 1.1.0 (the same set in 1.2.0)
 ONLY="^($(paste -sd'|' proofs/cbmc/ci-rows.txt))\$" STRICT_ONLY=1 JOBS=2 MEMKB=6291456 \
   LOGDIR=/tmp/exp4060-logs OUT=/tmp/exp4060-results tools/run-modular.sh
 ```
 
 ```bash
-# the whole modular table: about 21 CPU-hours for the proofs (76,512 s in the recorded run, which took 5 hours
-# on 5 jobs with the reachability runs), with a cap of 24 GB per run; keep JOBS at 5 or below
+# the whole modular table: about 21 CPU-hours for the proofs (76,512 s in the recorded run of 1.1.0, which took
+# 5 hours on 5 jobs with the reachability runs), with a cap of 24 GB per run; keep JOBS at 5 or below
 JOBS=5 MEMKB=25165824 tools/run-modular.sh
 ```
 
@@ -124,7 +142,7 @@ SRC=<src/v2 of v1.0.0> JOBS=6 tools/run-proofs.sh
 
 Each script exits 0 only if every row it looked at meets its expected verdict and every reachability run reaches each
 of its points. `CBMC_DIR=<folder>` names the folder with `cbmc`, `goto-cc` and `goto-instrument` when they are not on
-`PATH`. The whole modular table exits 0 on the source of 1.1.0.
+`PATH`. The whole modular table exits 0 on the source of 1.2.0, as it did on that of 1.1.0.
 
 To compile the program itself (tier 1: Ed25519 and SHA-256 from libcrypto):
 
@@ -140,7 +158,7 @@ carry.
 
 - **Whole functions first.** Each function is given any input within its size limit. On the source of 1.0.0 this
   proved 42 of 50 runs. 5 ran out of time and 1 out of memory on lines of up to 5,694 bytes; 2 failed for the reason
-  given in `docs/FINDINGS.md` (F-1).
+  given in `docs/FINDINGS.md` (F-1). With the patch, on the source of 1.2.0, those 2 are proven.
 - **Then by parts.** Each function is proven against its own contract. In its caller, a stub takes its place
   (`goto-instrument --replace-calls`; the source is not edited). A stub checks the precondition of the call and
   assumes no more than what was proven for the function it replaces. Long loops are replaced by loop invariants.
@@ -149,7 +167,7 @@ carry.
 - **Negative tests.** 3 wrong invariants and 14 seeded defects in a copy of the source. Each must fail on the
   property it was written to break.
 - **Tables checked against logs.** A separate script recomputed every row of the tables from the raw CBMC logs:
-  0 differences in 191 rows (1.1.0) and in 177 rows (1.0.0).
+  0 differences in 191 rows (1.2.0 and 1.1.0) and in 177 rows (1.0.0).
 - **Solver options.** Most rows use MiniSat, the default solver of CBMC. 12 rows of S-1 (5 proofs, 7 negative tests)
   use CaDiCaL, which ships in the same CBMC package; the 2 rows of `log_scan` need `--slice-formula`; the rows of
   `receipt_parse` and `mandate_parse` use `--object-bits 12`. Each row names its options in the `xflags` column of
@@ -163,7 +181,8 @@ carry.
   specification is not part of this release.
 - "The vault" in a script comment is the private repository where the work is done. `s1-prototype/` and
   `s2-prototype/` in comments are folders there, where S-1 and S-2 were first proven on a copy of the source; "lab
-  revision 15" is the revision of the experiment's private repository that took them into the board program.
+  revision 15" is the revision of the experiment's private repository that took them into the board program, and
+  "lab revision 16" the one that took F-1.
 - `H-<number>` in a comment names an entry of the private work log, and "README" next to it means the README of a
   prototype folder, not this file. The 2 entries a reader of this release needs are in `docs/FINDINGS.md`: H-27
   (unwind limits name loops by function) and H-28 (a bound that CBMC does not check).

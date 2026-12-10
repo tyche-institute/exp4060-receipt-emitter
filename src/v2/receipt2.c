@@ -121,7 +121,7 @@ static int value(const char *s, size_t n, size_t *p, const struct gfield *f, str
     case V_ARG:   return quoted(s, n, p, cls_arg, 1, 64, sp);
     case V_ID:    return quoted(s, n, p, cls_arg, 1, 32, sp);   /* [A-Za-z0-9_.-] is the same class */
     case V_NAMEDASH:
-        if (q + 3 <= n && s[q] == '"' && s[q + 1] == '-' && s[q + 2] == '"') {
+        if (q <= n && n - q >= 3 && s[q] == '"' && s[q + 1] == '-' && s[q + 2] == '"') {
             sp->off = q + 1; sp->len = 1; *p = q + 3; return 1;
         }
         return quoted(s, n, p, cls_name, 1, 32, sp);
@@ -135,7 +135,7 @@ static int value(const char *s, size_t n, size_t *p, const struct gfield *f, str
         if (q < n && s[q] >= '0' && s[q] <= '3') { sp->off = q; sp->len = 1; *p = q + 1; return 1; }
         return 0;
     case V_EXPLIT:
-        if (q + 9 <= n && memcmp(s + q, "\"exp4060\"", 9) == 0) { sp->off = q + 1; sp->len = 7; *p = q + 9; return 1; }
+        if (q <= n && n - q >= 9 && memcmp(s + q, "\"exp4060\"", 9) == 0) { sp->off = q + 1; sp->len = 7; *p = q + 9; return 1; }
         return 0;
     case V_ENUM:
         if (q >= n || s[q] != '"') return 0;

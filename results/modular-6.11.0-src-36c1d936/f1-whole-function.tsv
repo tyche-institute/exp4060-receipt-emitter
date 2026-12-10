@@ -1,0 +1,5 @@
+id	properties	harness	defines	unwindset	verdict	checks	time_s	sanity	cbmc	source
+value-EXPLIT	P-R5	gram_value_harness.c	-DKIND=V_EXPLIT	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	PROVEN	0 of 2810 failed	4.9	reached 2/2	6.11.0 (cbmc-6.11.0)	3baf0573d1f502e6
+value-EXPLIT-pre	P-R5	gram_value_harness.c	-DKIND=V_EXPLIT -DCALLER_PRE	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	PROVEN	0 of 2810 failed	7.4	reached 2/2	6.11.0 (cbmc-6.11.0)	3baf0573d1f502e6
+value-NAMEDASH	P-R5	gram_value_harness.c	-DKIND=V_NAMEDASH	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	PROVEN	0 of 2811 failed	595.4	reached 2/2	6.11.0 (cbmc-6.11.0)	3baf0573d1f502e6
+value-NAMEDASH-pre	P-R5	gram_value_harness.c	-DKIND=V_NAMEDASH -DCALLER_PRE	value.0:17,value.1:17,value.2:17,quoted.0:66,strlen.0:18,memcmp.0:18,b05_enum_is_option.0:17	PROVEN	0 of 2811 failed	621.5	reached 2/2	6.11.0 (cbmc-6.11.0)	3baf0573d1f502e6

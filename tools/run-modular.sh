@@ -37,8 +37,9 @@ set -u
 HERE=$(cd "$(dirname "$0")/.." && pwd)
 PROOFS=$HERE/proofs/cbmc
 TSV=$PROOFS/modular.tsv
-PINNED_TREE=54287781c7df7bf6f1b3220b464c36c4973ed4b8   # labs/opssat-exp4060/src/v2 with S-1 and S-2 (lab revision 15, 09.12.2026);
-                                                       # until then ada50cfad05e60898879e47f0207299ad59f5eed (origin/main 9226613b50, 05.12.2026)
+PINNED_TREE=36c1d93639afaf640dfa7489c2fe6fbae64fd311   # labs/opssat-exp4060/src/v2 with S-1, S-2 and F-1 (lab revision 16, 10.12.2026);
+                                                       # before: 54287781c7df7bf6f1b3220b464c36c4973ed4b8 (revision 15, 09.12.2026),
+                                                       # ada50cfad05e60898879e47f0207299ad59f5eed (origin/main 9226613b50, 05.12.2026)
 CBMC_DIR=${CBMC_DIR:-$(dirname "$(command -v cbmc 2>/dev/null || echo /usr/bin/cbmc)")}
 CBMC=$CBMC_DIR/cbmc; GOTOCC=$CBMC_DIR/goto-cc; GI=$CBMC_DIR/goto-instrument
 JOBS=${JOBS:-6}

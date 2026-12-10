@@ -1,23 +1,25 @@
 # Findings
 
 No run found an error that the program can reach. The proofs did lead to 1 hardening patch, 1 observation, 2
-changes of the source and 1 limit of the tool. S-1 and S-2 are applied in version 1.1.0 (the source in `src/v2/`);
-F-1 is not.
+changes of the source and 1 limit of the tool. S-1 and S-2 are applied in version 1.1.0, F-1 in version 1.2.0 (the
+source in `src/v2/`).
 
-## F-1: `value()` relies on its caller for `*p <= n`
+## F-1: `value()` relied on its caller for `*p <= n` (applied in 1.2.0)
 
-`value()` in `receipt2.c` checks a length as `q + 9 <= n` (line 138; line 121 in 1.0.0) and `q + 3 <= n` (line 124;
-line 107 in 1.0.0). If the start position `q` is close to 2^64 the sum wraps around, the check passes, and the
+Up to version 1.1.0, `value()` in `receipt2.c` checks a length as `q + 9 <= n` (line 138 in 1.1.0; line 121 in 1.0.0)
+and `q + 3 <= n` (line 124 in 1.1.0; line 107 in 1.0.0). If the start position `q` is close to 2^64 the sum wraps around, the check passes, and the
 function reads outside the buffer. CBMC gives the counterexample `q = 2^64 - 6`, `n = 0`.
 
 The program cannot reach this. The only caller, `gram_match`, establishes `*p <= n` before every call. With that
 precondition both rows are proven (`value-EXPLIT-pre`, `value-NAMEDASH-pre`). The rows without the precondition
-(`value-EXPLIT`, `value-NAMEDASH`) stay in the whole-function table as FAILED, as the record of this finding. These
-rows were run on the source of 1.0.0; the 2 lines are the same in 1.1.0.
+(`value-EXPLIT`, `value-NAMEDASH`) failed on the source of 1.0.0, and they stay in the whole-function tables of 1.0.0
+as FAILED, as the record of this finding. The 2 lines were the same in 1.1.0.
 
-`docs/F-1-value-length-checks.patch` changes 2 lines to `q <= n && n - q >= 9` and `q <= n && n - q >= 3`: the same
-logic with no wrap-around for any `q`. With the patch both rows are proven without the precondition on CBMC 6.11.0 (on the source of 1.0.0;
-the patch is regenerated for 1.1.0 and applies without offset).
+Version 1.2.0 applies the hardening patch: the 2 lines read `q <= n && n - q >= 9` and `q <= n && n - q >= 3`, the
+same logic with no wrap-around for any `q`. On the source of 1.2.0 all 4 rows are proven on CBMC 6.11.0, without and
+with the precondition (`results/modular-6.11.0-src-36c1d936/f1-whole-function.tsv`): `value-EXPLIT` with 0 of 2,810
+checks failed, `value-NAMEDASH` with 0 of 2,811; each reachability run reached its 2 points. Versions 1.0.0 and 1.1.0
+carry the patch as `docs/F-1-value-length-checks.patch`; 1.2.0 does not need it.
 
 ## O-1: the early length check of `receipt_parse` does not protect memory
 

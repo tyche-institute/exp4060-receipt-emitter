@@ -1,7 +1,7 @@
 # Properties
 
-The board program has 6 C files, 2,277 lines (2,260 in version 1.0.0; S-1 and S-2 add 1 function each), and no call
-to `malloc`. Every limit is a compile-time constant of `src/v2/config2.h`: a mandate bundle is at most 8,639 bytes, a
+The board program has 6 C files, 2,277 lines (2,260 in version 1.0.0; S-1 and S-2 add 1 function each; F-1 in 1.2.0
+changes 2 lines), and no call to `malloc`. Every limit is a compile-time constant of `src/v2/config2.h`: a mandate bundle is at most 8,639 bytes, a
 receipt body at most 1,280 bytes, a receipt line at most 5,694 bytes including the line feed.
 
 The codes below are the ones used in the `properties` column of the tables in `results/`.
@@ -43,8 +43,11 @@ The codes below are the ones used in the `properties` column of the tables in `r
 
 ## Status by code
 
-Whole-function run: on the source of 1.0.0, not run again (the functions it alone covers are the same in 1.1.0).
-Modular run: on the source of 1.1.0 (`results/modular-6.11.0-src-54287781/`); in brackets, on the source of 1.0.0.
+Whole-function run: on the source of 1.0.0, not run again (the functions it alone covers are the same in 1.1.0 and
+1.2.0); on the source of 1.2.0 only its 4 rows of F-1 were run again, and all 4 are proven
+(`results/modular-6.11.0-src-36c1d936/f1-whole-function.tsv`).
+Modular run: on the source of 1.2.0 (`results/modular-6.11.0-src-36c1d936/`), with the same results as on the source
+of 1.1.0 (`results/modular-6.11.0-src-54287781/`); in brackets, on the source of 1.0.0.
 
 | Code | Whole-function run (6.11.0) | Modular run (6.11.0) |
 |---|---|---|
