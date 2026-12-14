@@ -1,0 +1,11 @@
+--- a/receipt2.c
++++ b/receipt2.c
+@@ -338,7 +338,7 @@
+ 
+ /* ---------------------------------------------------------------- body builder (6.2: no white space, no escapes) */
+ static void jb_put(struct jb *j, const char *s, size_t l) {
+-    if (j->err || j->n + l >= sizeof j->b) { j->err = 1; return; }
++    if (j->err || j->n + l > sizeof j->b) { j->err = 1; return; }
+     memcpy(j->b + j->n, s, l); j->n += l;
+ }
+ static void jb_key(struct jb *j, const char *k) {

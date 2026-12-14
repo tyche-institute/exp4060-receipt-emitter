@@ -5,21 +5,25 @@
     {
      "loop_id": "0",
      "invariants": "i <= n && sp_ == 0",
+     "decreases": "i",
      "symbol_map": "i,receipt_parse::1::1::i;n,receipt_parse::n;sp_,receipt_parse::1::sp_"
     },
     {
      "loop_id": "1",
      "invariants": "i <= r->blen",
+     "decreases": "~i",
      "symbol_map": "i,receipt_parse::1::2::i;r,receipt_parse::r"
     },
     {
      "loop_id": "2",
      "invariants": "i <= 128",
+     "decreases": "~i",
      "symbol_map": "i,receipt_parse::1::3::1::i"
     },
     {
      "loop_id": "3",
      "invariants": "i <= 4412",
+     "decreases": "~i",
      "symbol_map": "i,receipt_parse::1::4::1::i"
     }
    ]

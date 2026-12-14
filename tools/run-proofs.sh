@@ -2,7 +2,7 @@
 # run-proofs.sh -- runs every CBMC proof of bet B05 listed in proofs/cbmc/proofs.tsv and writes the results table.
 # Research code on test keys (exp4060 format-2 board program, src/v2). Written 06.12.2026, bet B05 of "Tyche 2027".
 #
-#   CBMC=<cbmc binary>   default: cbmc on PATH (the CI installs the pinned CBMC 6.11.0 .deb; see ../ci-workflow-draft.yml)
+#   CBMC=<cbmc binary>   default: cbmc on PATH (the CI installs the pinned CBMC 6.11.0 .deb; see .github/workflows/cbmc.yml)
 #   SRC=<src/v2 folder>  default: src/v2 beside this folder if present, else the pinned source tree, extracted
 #                        with "git archive" from the private repository of the work (tree id below)
 #   JOBS=<n>             parallel proofs, default 6

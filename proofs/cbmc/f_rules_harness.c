@@ -38,5 +38,9 @@ void harness(void) {
     int rc = f_rules(&r, FRT, sp);
 
     __CPROVER_assert(rc == 0 || rc == -1, "P-R6 f_rules returns 0 or -1");
+    if (rc == 0) B05_REACHED("rules hold");
+#if FRT != 6
+    else B05_REACHED("rules refused");            /* FRT 6 (fault) has no rule: f_rules returns 0 (default case) */
+#endif
     B05_REACHED("end");
 }

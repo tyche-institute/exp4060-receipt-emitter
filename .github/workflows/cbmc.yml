@@ -1,8 +1,18 @@
-# CBMC proofs of the exp4060 receipt emitter: the rows of proofs/cbmc/ci-rows.txt on every change.
-# These are the rows of proofs/cbmc/modular.tsv that finished in 120 s or less in the recorded full run
-# (results/modular-6.11.0-src-54287781/). The full set takes about 21 CPU-hours and up to 24 GB per run: see README.md,
-# "Reproduce".
-# The CBMC package is pinned by SHA-256; the job stops if the downloaded file differs.
+# CBMC proofs of the exp4060 receipt emitter: the rows of proofs/cbmc/ci-rows.txt on every change (see "on:"), in 2 jobs, one per
+# machine model of tools/run-modular.sh: x86_64 (the host model) and arm (the 32-bit ARM model of the board; the C files
+# are preprocessed for armhf in the docker image of tools/armhf/Dockerfile, run under QEMU user emulation, and CBMC
+# itself runs on the host). The rows are those of proofs/cbmc/modular.tsv whose proof run and reachability run each
+# took 120 s or less in both models in the recorded full run of this version (results/modular-6.11.0-x86_64/ and
+# results/modular-6.11.0-arm/). The full set takes 64.1 CPU-hours in the x86_64 model and 59.5 in the arm model,
+# with a memory cap of 24 GiB per run: see README.md, "Reproduce".
+# The CBMC package is pinned by SHA-256; the job stops if the downloaded file differs. The arm job builds the image
+# from the pinned Dockerfile (base image by digest, 4 packages by version); if Alpine no longer serves a pinned package
+# version, it builds the image without the version pins and says so in a warning. It then compares the sha256 of the
+# preprocessed files (each over the text with the folder prefixes replaced, so the folders of the runner do not
+# matter) with the recorded arm run (results/modular-6.11.0-arm/preprocessed.sha256): a difference is a
+# warning that names the rows, not a failure; a row that the record does not hold is named in a warning of its own; the proofs of the job then hold for the C library headers of that day,
+# and the artifact carries the new hashes. Each job checks its table with tools/recompute-table.py, given the source
+# checksum of the tree and the version line of the installed cbmc.
 name: cbmc-proofs
 on:
   push:
@@ -11,14 +21,14 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+env:
+  CBMC_VERSION: "6.11.0"
+  CBMC_DEB: "ubuntu-24.04-cbmc-6.11.0-Linux.deb"
+  CBMC_SHA256: "b3721aa541038384d7801ea3aeabbcddc3e8845ac8f1cbff637cf8dec7481ac8"
 jobs:
   cbmc:
     runs-on: ubuntu-24.04
     timeout-minutes: 300
-    env:
-      CBMC_VERSION: "6.11.0"
-      CBMC_DEB: "ubuntu-24.04-cbmc-6.11.0-Linux.deb"
-      CBMC_SHA256: "b3721aa541038384d7801ea3aeabbcddc3e8845ac8f1cbff637cf8dec7481ac8"
     steps:
       - uses: actions/checkout@v4
       - name: Install CBMC (pinned .deb, checksum gated)
@@ -29,12 +39,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ./cbmc.deb libssl-dev bc
           cbmc --version
-      - name: Run the CI rows (exit 1 if a row misses its expected verdict or a reachability point is not reached)
+      - name: Every id of ci-rows.txt is a row of the table (the runner skips an id it does not know)
+        run: |
+          set -euo pipefail
+          missing=$(LC_ALL=C comm -23 <(LC_ALL=C sort proofs/cbmc/ci-rows.txt) <(grep -v '^#' proofs/cbmc/modular.tsv | cut -f1 | LC_ALL=C sort) | paste -sd' ' -)
+          [ -z "$missing" ] || { echo "::error title=ci-rows.txt names ids that are not rows::$missing"; exit 1; }
+      - name: Run the CI rows, x86_64 model (exit 1 if a row misses its expected verdict or a reachability point is not reached)
         run: |
           set -euo pipefail
           ONLY="^($(paste -sd'|' proofs/cbmc/ci-rows.txt))\$"
-          CBMC_DIR=/usr/bin JOBS=2 MEMKB=6291456 LOGDIR="$PWD/out/logs" OUT="$PWD/out/results" \
+          ARCH=x86_64 CBMC_DIR=/usr/bin JOBS=2 MEMKB=6291456 LOGDIR="$PWD/out/logs" OUT="$PWD/out/results" \
             ONLY="$ONLY" STRICT_ONLY=1 tools/run-modular.sh
+      - name: Check the table against the logs
+        run: |
+          set -euo pipefail
+          python3 -I -B tools/recompute-table.py proofs/cbmc/modular.tsv out/results/results.tsv out/logs \
+            "$(python3 -I -B tools/row-inputs.py --source-sum)" --cbmc-line "$(cbmc --version | head -1)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -42,3 +62,84 @@ jobs:
           path: |
             out/results/
             out/logs/*.log
+            out/logs/*.props.txt
+  cbmc-arm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install CBMC (pinned .deb, checksum gated)
+        run: |
+          set -euo pipefail
+          curl -fsSL -o cbmc.deb "https://github.com/diffblue/cbmc/releases/download/cbmc-${CBMC_VERSION}/${CBMC_DEB}"
+          echo "${CBMC_SHA256}  cbmc.deb" | sha256sum -c -
+          sudo apt-get update
+          sudo apt-get install -y ./cbmc.deb libssl-dev bc
+          cbmc --version
+      # The action is pinned by commit; it pulls its binfmt image (tonistiigi/binfmt) by tag, not by digest.
+      - name: Set up QEMU user emulation for 32-bit ARM
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        with:
+          platforms: arm
+      - name: Build the armhf preprocessor image (pinned Dockerfile; without the version pins if that build fails)
+        run: |
+          set -euo pipefail
+          if ! docker build --platform linux/arm/v6 -t exp4060-armhf-cpp:3.21 tools/armhf; then
+            echo "::warning title=armhf image built without version pins::The build of tools/armhf/Dockerfile with its 4 package pins failed (Alpine serves only the latest build of a package). The image was built again with the package versions Alpine serves today. The step 'Compare the preprocessed text' shows whether CBMC read the same C text as in the recorded run."
+            docker build --platform linux/arm/v6 --build-arg GCC_VERSION= --build-arg MUSL_DEV_VERSION= \
+              --build-arg OPENSSL_DEV_VERSION= --build-arg LINUX_HEADERS_VERSION= -t exp4060-armhf-cpp:3.21 tools/armhf
+          fi
+          tools/armhf-cpp.sh --describe
+      - name: Every id of ci-rows.txt is a row of the table (the runner skips an id it does not know)
+        run: |
+          set -euo pipefail
+          missing=$(LC_ALL=C comm -23 <(LC_ALL=C sort proofs/cbmc/ci-rows.txt) <(grep -v '^#' proofs/cbmc/modular.tsv | cut -f1 | LC_ALL=C sort) | paste -sd' ' -)
+          [ -z "$missing" ] || { echo "::error title=ci-rows.txt names ids that are not rows::$missing"; exit 1; }
+      - name: Run the CI rows, arm model (exit 1 if a row misses its expected verdict or a reachability point is not reached)
+        run: |
+          set -euo pipefail
+          ONLY="^($(paste -sd'|' proofs/cbmc/ci-rows.txt))\$"
+          ARCH=arm CBMC_DIR=/usr/bin JOBS=2 MEMKB=6291456 LOGDIR="$PWD/out-arm/logs" OUT="$PWD/out-arm/results" \
+            ONLY="$ONLY" STRICT_ONLY=1 tools/run-modular.sh
+      - name: Check the table against the logs
+        run: |
+          set -euo pipefail
+          python3 -I -B tools/recompute-table.py proofs/cbmc/modular.tsv out-arm/results/results.tsv out-arm/logs \
+            "$(python3 -I -B tools/row-inputs.py --source-sum)" --cbmc-line "$(cbmc --version | head -1)"
+      - name: Compare the preprocessed text with the recorded arm run (a difference is a warning, not a failure)
+        run: |
+          set -euo pipefail
+          export LC_ALL=C
+          rec="results/modular-${CBMC_VERSION}-arm/preprocessed.sha256"
+          new="out-arm/results/preprocessed.sha256"
+          if [ ! -f "$rec" ]; then
+            echo "::warning title=no recorded preprocessed text::$rec is missing; the preprocessed text of this job was not compared."
+            exit 0
+          fi
+          # only the lines of the runs of this job; a line is "<sha256>  <id>[.sanity]/<n>.i"
+          awk '{split($2, a, "/"); print a[1]}' "$new" | sort -u > out-arm/ran.txt
+          awk 'NR == FNR {t[$1]; next} {split($2, a, "/"); if (a[1] in t) print}' out-arm/ran.txt "$rec" | LC_ALL=C sort -k2,2 > out-arm/rec-part.txt
+          LC_ALL=C sort -k2,2 "$new" > out-arm/new-part.txt
+          # runs of this job of which the record holds no line: named apart, not as differences
+          awk '{split($2, a, "/"); print a[1]}' out-arm/rec-part.txt | sort -u > out-arm/rec-runs.txt
+          comm -23 out-arm/ran.txt out-arm/rec-runs.txt > out-arm/not-recorded.txt
+          missing=$(sed 's/[.]sanity$//' out-arm/not-recorded.txt | sort -u | paste -sd' ' -)
+          if [ -n "$missing" ]; then
+            echo "::warning title=rows not in the recorded arm run::Rows: $missing. The record holds no preprocessed text of these rows; they were not compared."
+          fi
+          { diff out-arm/rec-part.txt out-arm/new-part.txt || true; } | awk '/^[<>] / {split($3, a, "/"); print a[1]}' | sort -u > out-arm/diff-runs.txt
+          rows=$(comm -23 out-arm/diff-runs.txt out-arm/not-recorded.txt | sed 's/[.]sanity$//' | sort -u | paste -sd' ' -)
+          if [ -n "$rows" ]; then
+            echo "::warning title=preprocessed text differs from the recorded run::Rows: $rows. The proofs of this job hold for the C library headers of the image built today; the artifact carries the new hashes (out-arm/results/preprocessed.sha256)."
+          else
+            echo "The preprocessed files of this job that the record holds equal those of the recorded run ($(wc -l < out-arm/rec-part.txt) files)."
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cbmc-results-arm
+          path: |
+            out-arm/results/
+            out-arm/logs/*.log
+            out-arm/logs/*.props.txt
+            out-arm/logs/*.steps.log

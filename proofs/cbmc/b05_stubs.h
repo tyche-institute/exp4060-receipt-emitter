@@ -24,6 +24,7 @@ static int b05_opts_known(const char *const *o) {
 /* ---- value(): rows value-*-inv (gram_value_inv_harness.c) */
 int b05_value_stub(const char *s, size_t n, size_t *p, const struct gfield *f, struct gspan *sp) {
     __CPROVER_assert(n <= MAX_RLINE, "stub value: precondition n <= MAX_RLINE");
+    __CPROVER_assert(n == 0 || __CPROVER_r_ok(s, n), "stub value: precondition s[0..n) readable");
     __CPROVER_assert(*p <= n, "stub value: precondition *p <= n (findings F-1)");
     __CPROVER_assert(f->kind <= V_EXPLIT, "stub value: a kind of enum vkind");
     __CPROVER_assert(f->kind != V_ENUM || b05_opts_known(f->opts), "stub value: the option list is one of the program's");
@@ -47,6 +48,7 @@ static int b05_table_known(const struct gfield *f, int nf) {
 }
 int b05_gram_match_stub(const char *s, size_t n, const struct gfield *f, int nf, struct gspan *sp) {
     __CPROVER_assert(n <= MAX_RLINE, "stub gram_match: precondition n <= MAX_RLINE");
+    __CPROVER_assert(n == 0 || __CPROVER_r_ok(s, n), "stub gram_match: precondition s[0..n) readable");
     __CPROVER_assert(b05_table_known(f, nf), "stub gram_match: a table with its own proof");
     __CPROVER_assert(__CPROVER_w_ok(sp, (size_t)nf * sizeof *sp), "stub gram_match: room for nf spans");
 #ifdef B05_GM_SUCCEED_ONLY

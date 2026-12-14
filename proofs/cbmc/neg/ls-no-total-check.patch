@@ -1,0 +1,10 @@
+--- a/store2.c
++++ b/store2.c
+@@ -222,7 +222,6 @@
+         if (scan_chunk(sc, &cs, line, buf, (size_t)n)) { close(fd); return 2; }
+     }
+     close(fd);
+-    if (total != sc->size) return 2;                          /* changed while read */
+     /* bytes after the last LF (the whole file if none) are a torn tail; counted, cut only at step 9 */
+     sc->cut = (uint64_t)cs.ll;                                /* ll counts every byte after the last LF */
+     /* 7.2 step 2 (R7B-03): a torn tail longer than MAX_RLINE-1 = 5693 bytes cannot be a torn receipt line: exit 5,

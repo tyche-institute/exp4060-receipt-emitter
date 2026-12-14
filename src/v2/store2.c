@@ -191,7 +191,7 @@ static int parse_line(struct scan *sc, const char *line, size_t len, uint8_t pre
 
 /* S-2 (09.12.2026): the byte loop of one chunk, apart from log_scan, with its state in 1 structure, so that each part
  * is proved on its own. The behaviour of log_scan does not change. */
-struct chunk_st { size_t ll; int over, linkbad; uint64_t prevseq; uint8_t prevhash[32]; struct bstate cur; };
+struct chunk_st { uint64_t ll; int over, linkbad; uint64_t prevseq; uint8_t prevhash[32]; struct bstate cur; };
 static int scan_chunk(struct scan *sc, struct chunk_st *cs, char *line, const char *buf, size_t n) {
     for (size_t i = 0; i < n; i++) {
         if (buf[i] == '\n') {

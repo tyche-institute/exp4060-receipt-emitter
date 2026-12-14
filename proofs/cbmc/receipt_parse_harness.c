@@ -28,6 +28,9 @@
 #include "b05_modular.h"
 #include "receipt2.c"
 #include "mandate2.c"
+/* the preprocessor cannot read the enum constant T_NTYPES (it would take it as 0), so the bound 7 is written out and
+ * checked against the enum here (version 1.3.0: until 1.2.0 the point "receipt accepted" was compiled out by that) */
+_Static_assert(T_NTYPES == 7, "receipt_parse_harness.c: RPTYPE 0..6 are the receipt types, 7 is no type");
 static int b05_rp_needed(const struct gfield *f) {
     if (f->kind == V_INT) return 1;
     if (!strcmp(f->key, "kgen") || !strcmp(f->key, "prev") || !strcmp(f->key, "mandate")) return 1;
@@ -73,9 +76,9 @@ void harness(void) {
         __CPROVER_assert(b05_rline_split(line, n, r), "P-R6 body and signature split at the last space; signature form by length");
         __CPROVER_assert(b05_rline_fields(r), "P-R6 type; seq, mseq, iseq <= 2^53-1; kgen 0/1; strings terminated; reason, role, decision are options");
         __CPROVER_assert(b05_rline_hex_at(r, b05_wit_k), "P-R6 prev (and the mandate of a check, intent, refusal) are 64 hex characters");
-#if RPTYPE < T_NTYPES
+#if RPTYPE < 7
         B05_REACHED("receipt accepted");          /* RPTYPE 7: no grammar matches, so no line is accepted */
 #endif
-    }
+    } else B05_REACHED("receipt refused");
     B05_REACHED("end");
 }

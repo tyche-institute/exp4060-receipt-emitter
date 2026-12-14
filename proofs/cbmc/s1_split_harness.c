@@ -27,6 +27,7 @@ static int b05_cls_spec(int (*cls)(unsigned char), char c) {
 int b05_quoted_stub(const char *s, size_t n, size_t *p, int (*cls)(unsigned char), size_t lo, size_t hi,
                     struct gspan *sp) {
     __CPROVER_assert(n <= MAX_RLINE, "stub quoted: precondition n <= MAX_RLINE");
+    __CPROVER_assert(n == 0 || __CPROVER_r_ok(s, n), "stub quoted: precondition s[0..n) readable");
     __CPROVER_assert(cls == cls_name || cls == cls_arg || cls == cls_label || cls == cls_hex || cls == cls_mlv,
                      "stub quoted: precondition one of the 5 classes");
     size_t p0 = *p;

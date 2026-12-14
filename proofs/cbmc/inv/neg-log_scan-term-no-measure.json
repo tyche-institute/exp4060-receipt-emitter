@@ -1,0 +1,15 @@
+{
+ "functions": [
+  {
+   "log_scan": [
+    {
+     "loop_id": "0",
+     "invariants": "total == b05_read_total && b05_read_total <= 1099511627776 && (cs.over == 0 || cs.over == 1) && (cs.over != 0 || cs.ll <= 5693) && cs.ll <= total && sc->nlines <= total && cs.prevseq <= 9007199254740991 && sc->lastlen <= 5693 && sc->size == __CPROVER_loop_entry(sc->size) && (b05_long_run == 0 || total > 4294967295)",
+     "assigns": "total, cs, *sc, __CPROVER_object_whole(line), __CPROVER_object_whole(buf), b05_read_total, __CPROVER_errno, b05_long_run",
+     "symbol_map": "total,log_scan::1::total;b05_read_total,b05_read_total;cs,log_scan::1::cs;sc,log_scan::sc;line,log_scan::1::line;buf,log_scan::1::buf;__CPROVER_errno,__CPROVER_errno;b05_long_run,b05_long_run",
+     "decreases": "~total"
+    }
+   ]
+  }
+ ]
+}

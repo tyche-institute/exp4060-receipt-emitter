@@ -17,6 +17,12 @@
 #define B05_FD 7
 #define B05_MAX_FILE ((uint64_t)1 << 40)
 uint64_t b05_read_total;                      /* ghost: bytes returned by read() so far; the harness sets it to 0 */
+#ifdef B05_EINTR_BUDGET
+/* row log_scan-term-assume-finite-eintr only: an EXTRA assumption on the environment, that read() fails with EINTR
+ * only finitely often in one scan. The budget is arbitrary (the harness makes it nondet at the start; never reset);
+ * without it the read loop of log_scan has no measure, since an EINTR changes no state. */
+uint64_t b05_eintr_left;
+#endif
 int nondet_int(void);
 long nondet_long(void);
 unsigned nondet_unsigned(void);
@@ -39,7 +45,15 @@ int b05_fstat(int fd, struct stat *st) {
 ssize_t b05_read(int fd, void *buf, size_t cnt) {
     __CPROVER_assert(fd == B05_FD, "stub read: the descriptor from open");
     __CPROVER_assert(cnt == 0 || __CPROVER_w_ok(buf, cnt), "stub read: room for cnt bytes");
+#ifdef B05_EINTR_BUDGET
+    if (nondet_int()) {
+        if (b05_eintr_left > 0 && nondet_int()) { b05_eintr_left--; errno = EINTR; B05_REACHED("read interrupted"); }
+        else errno = EIO;
+        return -1;
+    }
+#else
     if (nondet_int()) { errno = nondet_int() ? EINTR : EIO; return -1; }
+#endif
     size_t r = nondet_size_t();
     __CPROVER_assume(r <= cnt && r <= B05_MAX_FILE - b05_read_total);
     char fresh_bytes[65536];                    /* unconstrained; read() is never asked for more (log_scan: sizeof buf) */

@@ -1,14 +1,19 @@
 # Findings
 
-No run found an error that the program can reach. The proofs did lead to 1 hardening patch, 1 observation, 2
-changes of the source and 1 limit of the tool. S-1 and S-2 are applied in version 1.1.0, F-1 in version 1.2.0 (the
-source in `src/v2/`).
+No run on the source of this version found an error that the program can reach, in either machine model. The 32-bit
+arm model, new in version 1.3.0, showed 1 finding on the source of 1.2.0: F-2, a line counter that could wrap; rows
+show that a scan in which it could wrap returned 2. The proofs led to 1 hardening patch, 1 fix of a counter, 1
+observation, 2 changes of the source and 1 limit of the tool. S-1 and S-2 are applied in version 1.1.0, F-1 in
+version 1.2.0, and the fix of F-2 in version 1.3.0 (1 line; the rest of `src/v2/` is the same as in 1.2.0).
 
 ## F-1: `value()` relied on its caller for `*p <= n` (applied in 1.2.0)
 
 Up to version 1.1.0, `value()` in `receipt2.c` checks a length as `q + 9 <= n` (line 138 in 1.1.0; line 121 in 1.0.0)
-and `q + 3 <= n` (line 124 in 1.1.0; line 107 in 1.0.0). If the start position `q` is close to 2^64 the sum wraps around, the check passes, and the
-function reads outside the buffer. CBMC gives the counterexample `q = 2^64 - 6`, `n = 0`.
+and `q + 3 <= n` (line 124 in 1.1.0; line 107 in 1.0.0). If the start position `q` is close to 2^64 the sum wraps
+around. With `q = 2^64 - 6`, `q + 9` wraps to 3:
+CBMC reports this overflow with a trace that has `n = 0`, and for every `n >= 3` the wrapped check passes and the
+function reads from `s + q`, 6 bytes before `s` (CBMC reports pointer and dereference failures in `value` and
+`memcmp`). Up to version 1.2.0 this file said that `q = 2^64 - 6`, `n = 0` passes the check; it does not (3 > 0).
 
 The program cannot reach this. The only caller, `gram_match`, establishes `*p <= n` before every call. With that
 precondition both rows are proven (`value-EXPLIT-pre`, `value-NAMEDASH-pre`). The rows without the precondition
@@ -19,7 +24,56 @@ Version 1.2.0 applies the hardening patch: the 2 lines read `q <= n && n - q >= 
 same logic with no wrap-around for any `q`. On the source of 1.2.0 all 4 rows are proven on CBMC 6.11.0, without and
 with the precondition (`results/modular-6.11.0-src-36c1d936/f1-whole-function.tsv`): `value-EXPLIT` with 0 of 2,810
 checks failed, `value-NAMEDASH` with 0 of 2,811; each reachability run reached its 2 points. Versions 1.0.0 and 1.1.0
-carry the patch as `docs/F-1-value-length-checks.patch`; 1.2.0 does not need it.
+carry the patch as `docs/F-1-value-length-checks.patch` (a file of those 2 versions only); 1.2.0 does not need it.
+
+## F-2: the line counter of `scan_chunk` wrapped in the 32-bit model (fixed in 1.3.0)
+
+Up to version 1.2.0 `store2.c` kept the length of the open line in `struct chunk_st { size_t ll; ... }`. For every
+byte of a line longer than `MAX_RLINE - 1` (5,693) bytes, line 201 does `cs->ll++`. In the arm model `size_t` has 4
+bytes, so that counter wrapped to 0 at the 2^32-th byte after the last line feed. CBMC reports `arithmetic overflow on
+unsigned + in cs->ll + 1u` at line 201, under 2 property ids (`scan_chunk.overflow.2` and `scan_chunk.overflow.5`, the
+2 copies of the loop body that the loop-contract step makes); a trace starts a chunk with `cs->ll = 4294967295` and
+`over = 1`. In the x86_64 model `size_t` has 8 bytes, and the proofs allow at most 2^40 bytes in one scan, so the
+counter cannot wrap there: no run in the host model could show this.
+
+Version 1.3.0 changes 1 line of `store2.c` (line 194): `uint64_t ll`. The counter has 8 bytes in every model, and the
+row `scan_chunk` is proven in both. The evidence that the change does not alter what the program does on the 32-bit
+board is in the rows of the arm model, below: with the old counter a scan in which it could wrap returned 2, and with
+the new counter the rows of `log_scan` prove the same result. Tests on x86-64 cannot show this: there the 2 sources
+compile to the same object code (`CHANGES-1.3.0.md`, item 15).
+
+The finding stays in the table. `proofs/cbmc/old/ll-counter-size_t.patch` puts the `size_t` back into a copy of the
+source, as the negative tests apply their seeded defects; the patched `store2.c` is that of 1.2.0, byte for byte. In
+the x86_64 model that copy is the same program as the source (both types have 8 bytes there), so the 4 rows on it say
+something new only in the arm model. What the rows of `proofs/cbmc/modular.tsv` show about that copy:
+
+- `neg-scan_chunk-old-ll32`: proven in the x86_64 model. In the arm model it fails on those 2 checks and on nothing
+  else (expect `FAILEDONLY~` with the property id and the line); every other property holds there, on wrapped states
+  too, so the writes stay inside `line[]`.
+- `scan_chunk-old-ll32-run-below-2e32`: with at most 2^32 - 1 bytes after the last line feed, proven in both models,
+  the addition at line 201 included. `neg-scan_chunk-old-ll32-run-bound-2e32` (the bound 2^32) fails in the arm model
+  on line 201 only: the bound is tight.
+- `log_scan-old-ll32`: proven in both models, with 2 assertions: a scan in which more than 2^32 - 1 bytes may follow
+  the last line feed returns 2, and a scan that does not return 2 has read at most `MAX_LOG - MAX_RUN_BYTES` bytes.
+  The rows `log_scan` and `log_scan-term-assume-finite-eintr` prove the same 2 assertions on the source.
+  `neg-log_scan-no-total-check` and `neg-log_scan-no-size-check` remove one check each from a copy of `log_scan`
+  (lines 225 and 213); each then fails on both assertions, so both checks are needed.
+
+So with the old counter the program stayed memory safe on the path of the wrap, and a scan in which the counter could
+wrap returned 2: in the arm model of CBMC, within the bounds of these rows.
+
+From reading the code, not from a row: `log_scan` refuses a file larger than 65,264,008 bytes before it reads, and
+returns 2 when the number of bytes read differs from that size (line 225). More than 2^32 - 1 bytes after the last
+line feed therefore means a file that grew by at least 4,229,703,288 bytes (2^32 - 65,264,008) while it was read. The
+counter is copied into the result (`sc->cut`, line 227) only after that check.
+
+With `gcc -std=c11 -D_GNU_SOURCE -Wall -Wextra -Wshadow -Wno-unused-parameter -O2` the new `store2.c` gives no new
+warning on x86_64 (gcc 13.3.0; the object file is byte-identical to that of 1.2.0) or armhf (gcc 14.2.0; the text
+section grows by 48 bytes). With `-Wconversion` added, the armhf build reports 1 narrowing at line 198, where `ll` is
+passed as the `size_t` length to `parse_line`; that call happens only when `over == 0`, and then `ll` is at most
+5,693.
+Details: `docs/tool-notes/machine-model.md`.
+
 
 ## O-1: the early length check of `receipt_parse` does not protect memory
 
@@ -36,7 +90,8 @@ not finish: MiniSat gave no answer in 6 hours, CaDiCaL ran out of memory at 80 G
 
 In 1.1.0 the new function `actions_split()` is the only walk over the array; `value()` calls it, and `mandate_parse`
 copies the names by the bounds it returns. `actions_split` is proven against a contract in witness form (row
-`actions_split`); the contract of `value()` for this kind then states only the brackets (row `value-ACTIONS`, 23 s);
+`actions_split`); the contract of `value()` for this kind then states only the brackets (row `value-ACTIONS`, 23 s in
+1.1.0);
 the grammar row of the member `actions` is proven on that contract (`gram_match-G_M-00`); `mandate_parse` is proven
 at full size with every callee replaced by its proven contract (row `mandate_parse`), and its 2 helpers on their own
 (`bytewise_less`, `mandate_lists`). 8 seeded defects, at least 1 for each of these proofs, fail on their properties.
@@ -63,10 +118,12 @@ a seeded copy of 34 bytes is caught.
 ## Notes on the method
 
 - **Loop invariants from a file.** All loop invariants, those of S-2 included, are given to `goto-instrument` in
-  `proofs/cbmc/inv/*.json`; the file can state `assigns` clauses and `__CPROVER_loop_entry`. The board source carries
+  `proofs/cbmc/inv/*.json`; the file can state `assigns` clauses, `__CPROVER_loop_entry` and, since 1.3.0,
+  `decreases` measures. The board source carries
   no text for CBMC. The cost: an invariant names variables by the internal names of CBMC (for example
   `scan_chunk::1::1::i`), so a change of the source that moves them stops the run at the contract step.
-- **Unwind limits name loops by function (H-27).** A change of the source moves its lines, so `tools/mk-modular-tsv.py`
+- **Unwind limits name loops by function (H-27).** A change of the source moves its lines, so
+  `tools/mk-modular-tsv.py`
   names each loop by the function it is in, not by its line.
 - **A single-witness invariant cannot prove "every byte at once".** The loop of `quoted()` is replaced by an invariant
   that speaks about 1 witness byte. That proves "every byte is in its class" for 1 call. In 1.0.0 the contract of the
@@ -76,6 +133,10 @@ a seeded copy of 34 bytes is caught.
 - **A harness wider than the caller gives a failure that looks like a bug.** F-1 is the example. Every FAILED row was
   read through its counterexample trace, and the callers were checked, before the word "error" was used.
 - **A checksum-gated tool.** CBMC is installed from 1 file whose SHA-256 is pinned (`tools/get-cbmc.sh`, the CI
-  job). The recorded runs used that file.
+  job). The recorded runs used that file. The arm model also depends on the docker image of `tools/armhf/Dockerfile`
+  (base image by digest, 4 packages by version); an arm table records the SHA-256 of every preprocessed file.
+- **The host model hides 32-bit wraps.** Until 1.2.0 every run used the x86_64 model, where `size_t` has 8 bytes. F-2
+  shows only in the 32-bit model of the board, so since 1.3.0 every row runs in both. A model probe
+  (`proofs/cbmc/model_probe.c`) runs before the rows and stops the run when the model is not the one asked for.
 - **`b64u_enc` and lengths that are not a multiple of 3.** The function drops the last 1 or 2 bytes silently. Its
   header requires a multiple of 3, and the program calls it only with 3,309 bytes. The behaviour is proven as it is.

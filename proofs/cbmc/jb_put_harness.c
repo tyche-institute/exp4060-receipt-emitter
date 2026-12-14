@@ -29,7 +29,9 @@ void harness(void) {
     if (err0) __CPROVER_assert(j->err && j->n == n0, "P-J1 jb_put: an error is sticky and writes nothing");
     else if (n0 + l < sizeof j->b) {
         __CPROVER_assert(j->n == n0 + l && j->err == 0, "P-J1 jb_put: appends exactly l bytes (the copy range is checked by the memcpy contract)");
-        B05_REACHED("jb_put appended");
+#ifndef HUGE
+        B05_REACHED("jb_put appended");               /* -DHUGE: l >= 1400, so nothing is appended (the run checks the refusal) */
+#endif
     } else {
         __CPROVER_assert(j->err == 1 && j->n == n0, "P-J1 jb_put: an overflow sets err and writes nothing");
         B05_REACHED("jb_put refused");

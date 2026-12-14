@@ -72,7 +72,10 @@ void harness(void) {
     else __CPROVER_assert(s->H == 0 && s->cnt == 0, "P-S3 a chain start resets H and cnt");
     if (r->type == T_CHECK) {
         if (!strcmp(r->role, "op") && !strcmp(r->decision, "accept") && r->mseq > before.H)
+        {
             __CPROVER_assert(s->H == r->mseq && s->cnt == 0 && memcmp(s->Hb, mh, 32) == 0, "P-S4 an accepted newer op check takes over");
+            B05_REACHED("newer op check takes over");
+        }
         else
             __CPROVER_assert(s->H == before.H && s->cnt == before.cnt && memcmp(s->Hb, before.Hb, 32) == 0, "P-S4 any other check changes neither H, Hb nor cnt");
     }

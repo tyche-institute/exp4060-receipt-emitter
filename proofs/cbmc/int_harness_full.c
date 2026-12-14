@@ -23,5 +23,6 @@ void harness(void) {
     __CPROVER_assert(v <= 9999999999999999ull, "P-R4 int_value is at most 16 nines");
     __CPROVER_assert(r == 0 || r == -1, "P-R4 int_value returns 0 or -1");
     __CPROVER_assert((r == 0) == (v <= INT_MAX53), "P-R4 int_value refuses exactly the values above 2^53-1");
+    if (r == 0) B05_REACHED("value accepted"); else B05_REACHED("value refused");
     B05_REACHED("end");
 }

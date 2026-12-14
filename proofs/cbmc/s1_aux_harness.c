@@ -40,7 +40,8 @@ void harness(void) {
     int r = mandate_lists(m, name, nl);
     __CPROVER_assert(r == 0 || r == 1, "ML mandate_lists returns 0 or 1");
     /* the witness row j is read by array indexing only: CBMC 6.11.0 gives an impossible counterexample when this row is
-     * read through a pointer (strlen(m->act[j])) under a guard on m->nact (README, H-23; cbmc-repro-row-pointer.c) */
+     * read through a pointer (strlen(m->act[j])) under a guard on m->nact (H-23; reproduction:
+     * docs/tool-notes/row-pointer-counterexample.c) */
     int j = b05_wit_field;
     if (j >= 0 && j < m->nact) {
         size_t L = 0;

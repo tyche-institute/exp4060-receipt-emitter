@@ -1,0 +1,11 @@
+--- a/store2.c
++++ b/store2.c
+@@ -82,7 +82,7 @@
+         }
+         break;
+     case T_CHECK:
+-        if (!strcmp(r->role, "op") && !strcmp(r->decision, "accept") && r->mseq > s->H) {
++        if (!strcmp(r->role, "op") && !strcmp(r->decision, "accept") && r->mseq >= s->H) {
+             hexdec(r->mandate, 32, mh);
+             s->H = r->mseq; memcpy(s->Hb, mh, 32); s->cnt = 0;
+         }
