@@ -7,6 +7,8 @@ constant of
 most 5,694 bytes including the line feed; a scan refuses a log longer than `MAX_LOG - MAX_RUN_BYTES` = 65,264,008
 bytes.
 
+The source of 1.4.0 is that of 1.3.0, byte for byte.
+
 The codes below are the ones used in the `properties` column of `proofs/cbmc/modular.tsv` and of the tables in
 `results/`. Since 1.3.0 every row runs in 2 machine models: x86_64 (8-byte `size_t`, `long` and pointers) and arm
 (32-bit little-endian ARM, 4-byte `size_t`, `long` and pointers; `docs/tool-notes/machine-model.md`).
@@ -40,9 +42,37 @@ The codes below are the ones used in the `properties` column of `proofs/cbmc/mod
 
 Termination of the other loops: 11 of the 12 loops that the proofs replace by an invariant carry a measure that must
 fall on every step (the loop of `quoted`, the 4 loops of `receipt_parse`, the byte loop of `scan_chunk`, the 5 loops
-of
-`mandate_parse`), so the rows of P-R5, P-R6, P-S6 and P-M1 that use them check it. Every other loop is unwound with an
-unwinding assertion.
+of `mandate_parse`), so the rows of P-R5, P-R6, P-S6, P-M1 and P-ST that use them check it. Every other loop is
+unwound with an unwinding assertion.
+
+## The stubs of the proofs (1.4.0)
+
+A proof by parts replaces a called function by a stub in the proof of its caller. 12 functions of the program have
+such a stub. This code is about the stubs, not about the program.
+
+| Code | Stubs | Property |
+|---|---|---|
+| P-ST | the stubs of 8 functions, 9 stub texts: `int_value` (1 text for the rows of `receipt_parse`, 1 for `mandate_parse`), `f_rules`, `quoted`, `hexdec`, `bytewise_less`, `mandate_lists`, `parse_line`, `scan_chunk` | in every state in which the stub accepts a call, the function is memory safe, and what it returns and leaves in the objects of its arguments is a result that the stub can give |
+
+A row of P-ST does not show that the function computes the right value: where a stub lets its function return any
+0 or 1, or store any number up to a bound, a wrong value satisfies it. What a function computes is the claim of its
+own code (P-R1, P-R2, P-R4, P-R5, P-R6, P-M1, P-S6).
+
+How a row shows it (`proofs/cbmc/refine_common.c`): it assumes the precondition of the stub by running the text of
+the stub with its assertions read as assumptions; it runs the function; it runs the text of the stub again on a copy
+of the first state, with every free choice of the stub taken from what the function did and every assumption of the
+stub read as an assertion; it asserts that this replay returns what the function returned and leaves every object as
+the function left it. Whatever choices the row feeds to the replay, a wrong one can only make an assertion fail.
+
+Limits: each pointer argument points to the start of an object of its own (`bytewise_less` is also run with 1
+pointer for both arguments); an output object is compared at 1 arbitrary byte, so at every byte, or member by member,
+and an input object at 1 arbitrary byte against its value before the call; state beyond the arguments is not compared
+(in the proof build the 3 program files of these rows define no writable object at file scope, which leaves `errno`
+and the internal state of libcrypto, a stub without state in the proofs);
+each row runs its function as the row of the function does, with the stubs of its own callees.
+
+The other 4 stubbed functions, `value`, `gram_match`, `receipt_parse` and `actions_split`, have no row of P-ST: the
+stub of each assumes the predicate that the row of the function asserts, 1 C function used on both sides.
 
 ## Tier C: outside the proofs
 
@@ -60,17 +90,18 @@ unwinding assertion.
 ## Status by code
 
 Since 1.3.0 one table, `proofs/cbmc/modular.tsv`, holds every row, the 14 whole-function rows of P-R1 to P-R3, P-J1,
-P-C1 to P-C4 and P-E1 included, and every row runs in both models. The column "1.3.0" counts its rows: the rows about
+P-C1 to P-C4 and P-E1 included, and every row runs in both models. The column "1.4.0" counts its rows: the rows about
 `src/v2/`, then in brackets the negative rows and the rows on a copy with the line counter of 1.2.0 (F-2). Each row
-about `src/v2/` expects PROVEN in both models. In the full run of 1.3.0 (`results/modular-6.11.0-x86_64/` and
-`results/modular-6.11.0-arm/`) every row met its expect in both models. The 2 columns on the right are the record of
-earlier
-versions, x86_64 model only: the modular run on the source of 1.2.0 (`results/modular-6.11.0-src-36c1d936/`, the same
-results as on the source of 1.1.0), with the source of 1.0.0 in brackets, and the whole-function run on the source of
-1.0.0 (on the source of 1.2.0 its 4 rows of F-1 were run again, and all 4 are proven:
+about `src/v2/` expects PROVEN in both models. The rows of every code but P-ST are those of 1.3.0, with every file
+that they read unchanged: their results are those of the full run of 1.3.0, in which every row met its expect in
+both models. The 24 rows of P-ST were run for 1.4.0 and meet theirs (`results/modular-6.11.0-x86_64/` and
+`results/modular-6.11.0-arm/`). The 2 columns on the right are the record of earlier versions, x86_64 model only:
+the modular run on the source of 1.2.0 (`results/modular-6.11.0-src-36c1d936/`, the same results as on the source of
+1.1.0), with the source of 1.0.0 in brackets, and the whole-function run on the source of 1.0.0 (on the source of
+1.2.0 its 4 rows of F-1 were run again, and all 4 are proven:
 `results/modular-6.11.0-src-36c1d936/f1-whole-function.tsv`).
 
-| Code | 1.3.0: rows of `modular.tsv` | Modular run, 1.2.0 (1.0.0) | Whole-function run, 1.0.0 (6.11.0) |
+| Code | 1.4.0: rows of `modular.tsv` | Modular run, 1.2.0 (1.0.0) | Whole-function run, 1.0.0 (6.11.0) |
 |---|---|---|---|
 | P-R1, P-R2 | 3 | not needed | 3 of 3 |
 | P-R3 | 4 (1 negative) | not needed | 4 of 4 |
@@ -83,8 +114,9 @@ results as on the source of 1.1.0), with the source of 1.0.0 in brackets, and th
 | P-M1 | 3: `mandate_parse`, `bytewise_less`, `mandate_lists` (4 negative) | 3 of 3 (not assembled) | 0 of 1 |
 | P-S1 to P-S5 | 1 (on the output of `receipt_parse`; 1 negative) | 1 of 1 | 1 of 1 (with an assumed precondition) |
 | P-S6 | 4: `parse_line`, `scan_chunk`, `log_scan`, `log_scan-term-assume-finite-eintr` (9 negative; 2 proven rows on the copy with the counter of 1.2.0) | 3 of 3: `parse_line`, `scan_chunk`, `log_scan` (1 of 2) | not attempted |
+| P-ST | 15: 2 for `int_value`, 7 for `f_rules`, 1 each for `quoted`, `hexdec`, `bytewise_less`, `mandate_lists`, `parse_line`, `scan_chunk` (9 negative) | no such rows | no such rows |
 
-P-S6 in 1.3.0, row by row:
+P-S6, row by row (as in 1.3.0):
 
 - `parse_line`, `scan_chunk`, `log_scan`: expect PROVEN in both models. On the source of 1.2.0 `scan_chunk` failed in
   the arm model on the line counter of F-2 (`docs/FINDINGS.md`); version 1.3.0 makes that counter 64-bit.
@@ -100,3 +132,22 @@ P-S6 in 1.3.0, row by row:
   model; in the arm model the failure of the unsigned addition `cs->ll + 1u` at `store2.c` line 201 and nothing else)
   and `neg-scan_chunk-old-ll32-run-bound-2e32` (the bound 2^32 instead of 2^32 - 1: the same 2 results, which shows
   that the bound is tight).
+
+P-ST, row by row:
+
+- `refine-int_value`, `refine-int_value-s1`: the 2 stub texts of `int_value`. Each stub asks for a digit at a witness
+  offset of the span; its callers leave that offset arbitrary, so the row assumes a digit at each of the 16 offsets.
+- `refine-f_rules-t0` to `refine-f_rules-t6`: 1 row per receipt type, as the rows `f_rules-t<k>`, with the same
+  contract model of `strtoull`.
+- `refine-quoted`: the loop of `quoted` is replaced by its invariant, here with the 2 witness bytes whose class the
+  stub assumes (`proofs/cbmc/inv/quoted-2-witnesses.json`).
+- `refine-hexdec`, `refine-bytewise_less`, `refine-mandate_lists`: the 3 other stubs of the proof of
+  `mandate_parse` that restate a contract by hand (its stubs of `gram_match` and `actions_split` share their
+  predicate; `memchr` and `memcpy` are C library calls).
+- `refine-parse_line`: with `receipt_parse` replaced by its stub, as in row `parse_line`.
+- `refine-scan_chunk`: with `parse_line` and `receipt_parse` replaced by their stubs and the byte loop by its
+  invariant, as in row `scan_chunk`.
+- 9 negative rows, 1 for each stub text: a defect seeded into the function. 6 change a return value to one that the
+  stub cannot give (`hexdec`, `int_value` for both texts, `f_rules`, `bytewise_less`, `mandate_lists`), 2 add a
+  write that the stub does not make (`quoted` and `parse_line` on a refusal), 1 changes an output that the stub
+  assumes unchanged (`scan_chunk` clears `sc->size`). Each must fail on its refinement assertion and on nothing else.

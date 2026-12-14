@@ -1,0 +1,11 @@
+--- a/store2.c
++++ b/store2.c
+@@ -165,7 +165,7 @@
+ static int parse_line(struct scan *sc, const char *line, size_t len, uint8_t prevhash[32], uint64_t *prevseq,
+                       int *linkbad, struct bstate *cur) {
+     struct rline r;
+-    if (receipt_parse(line, len, &r)) return -1;            /* not a v2 line: exit 2 */
++    if (receipt_parse(line, len, &r)) { *linkbad = 1; return -1; }   /* not a v2 line: exit 2 */
+     uint8_t h[32];
+     sha256(line, len, h);
+     if (sc->nlines == 0) {                                   /* link check, line 1 */

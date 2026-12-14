@@ -20,17 +20,23 @@ nothing here is a statement about any binary that flies. A proof is about one re
   program behaves on the inputs somebody chose. CBMC shows that a property holds for every input within a stated size
   limit, or prints a counterexample.
 - **Twice.** Every proof runs in 2 machine models of CBMC: x86_64 and 32-bit ARM, the word size of the board.
-- **How much.** 218 rows in `proofs/cbmc/modular.tsv`; each row is one proof with its own log. 189 rows are about the
-  source. 27 are negative tests: a wrong invariant or a seeded defect that the proof must catch, so these rows must
-  fail. 2 are proofs on a copy of the source with an older line counter (F-2, next point); 2 of the negative tests
-  run on that copy too. 189 rows have a second run, which shows that the proof is not empty.
+- **How much.** 242 rows in `proofs/cbmc/modular.tsv`; each row is one proof with its own log. 204 rows are about the
+  source: 189 prove properties of the program, and 15 check the stubs of the proofs (next point). 36 are negative
+  tests: a wrong invariant or a seeded defect that the proof must catch, so these rows must fail. 2 are proofs on a
+  copy of the source with an older line counter (F-2, below); 2 of the negative tests run on that copy too. 204 rows
+  have a second run, which shows that the proof is not empty.
+- **Stubs checked (new in 1.4.0).** A proof by parts replaces a called function by a stub: a short text that says
+  what the function may do. If a stub promised more than its function keeps, every proof above it would be wrong,
+  and no row would fail. For 8 functions this agreement rested on reading 2 texts side by side. 15 rows now check
+  it: each replays the text of the stub against the function itself. All 15 hold in both models: none of these stubs
+  was wrong.
 - **Found and fixed.** F-2: a line counter that could wrap on 32-bit ARM. Only the 32-bit model could show it.
-  Version 1.3.0 changes 1 line of the source (`store2.c` line 194).
+  Version 1.3.0 changed 1 line of the source (`store2.c` line 194). The source of 1.4.0 is that of 1.3.0.
 - **Not proven.** The decision whether a mandate allows an action (`mandate_check`), signing a receipt and appending
   it to the log, the state file, the cryptographic libraries, `main()`, and the link between this source and any
   binary. The experiment's tests, which are not in this repository, exercise these functions; no proof covers any
   item of this list. See "What is not proven".
-- **Try it.** Get CBMC 6.11.0 and run the 119 quick rows: section "Reproduce".
+- **Try it.** Get CBMC 6.11.0 and run the 142 quick rows: section "Reproduce".
 - **Results.** `results/modular-6.11.0-x86_64/` and `results/modular-6.11.0-arm/`. The raw logs are a file of the
   Zenodo record of this version (section "Citing").
 
@@ -68,20 +74,25 @@ loops that are.
 | P-S6 | `log_scan` (reads the file in chunks) | memory safety on any file the stubs can give (up to 2^40 bytes, any read sizes, read errors); return code in {0, 2, 5}; on 0 the last line and the torn tail fit their bounds; a scan in which more than 2^32 - 1 bytes may follow the last line feed returns 2 | proven in both models |
 | P-S6 | `log_scan`, the read loop | it ends, under 2 assumptions on the environment: `read()` fails with `EINTR` only finitely often, and one scan reads at most 2^40 bytes | proven in both models under these 2 assumptions only |
 | P-M1 | `mandate_parse`, `bytewise_less`, `mandate_lists` | memory safety on any bundle up to 65,535 bytes; refusal above 8,639; every integer at most 2^53 - 1; the action list is exactly the names of the array, each 1 to 32 bytes, strictly increasing | proven in both models |
+| P-ST | the stubs of 8 functions (9 stub texts): `int_value` (2), `f_rules`, `quoted`, `hexdec`, `bytewise_less`, `mandate_lists`, `parse_line`, `scan_chunk` | in every state in which the stub accepts a call, the function is memory safe, and what it returns and leaves in the objects of its arguments is a result that the stub can give | proven in both models (15 rows), within the limits of "What is not proven" |
 
-In numbers: the table `proofs/cbmc/modular.tsv` has 218 rows. 189 are about the source in `src/v2/` and expect
-PROVEN in both models. 2 are about a copy of the source with the 4-byte line counter of 1.2.0 put back (F-2) and
-expect PROVEN in both models too. 27 are negative tests (a wrong invariant or measure, a defect seeded into a copy of
-the source, or that old counter), each of which must fail on the property it was written to break (2 of them only in
-the arm model). 189 rows have a reachability run, a second run that must reach marked points of the harness: the 191
-rows that are not negative tests, except the 2 rows that check the memory safety of the base64url decoder and encoder
-at full size (`b64u-4412-mem`, `b64u_enc-3309`). That this count is also 189 is a coincidence. Every row runs
-in both models. In the full run of 1.3.0 all 218 rows met their expect in each model, and all 189 reachability runs
-reached every point, 409 of 409. The 2 tables are `results/modular-6.11.0-x86_64/` and
-`results/modular-6.11.0-arm/`. The property list with more detail is in `docs/PROPERTIES.md`.
+In numbers: the table `proofs/cbmc/modular.tsv` has 242 rows. 204 are about the source in `src/v2/` and expect
+PROVEN in both models: the 189 rows of 1.3.0, and the 15 rows of P-ST, new in 1.4.0. 2 are about a copy of the
+source with the 4-byte line counter of 1.2.0 put back (F-2) and expect PROVEN in both models too. 36 are negative
+tests (a wrong invariant or measure, a defect seeded into a copy of the source, or that old counter), each of which
+must fail on the property it was written to break (2 of them only in the arm model). 204 rows have a reachability
+run, a second run that must reach marked points of the harness: the 206 rows that are not negative tests, except the
+2 rows that check the memory safety of the base64url decoder and encoder at full size (`b64u-4412-mem`,
+`b64u_enc-3309`). That this count is also 204 is a coincidence. Every row runs in both models.
 
-On the source of 1.2.0 the row `scan_chunk` failed in the arm model on a property of the program: F-2, fixed in this
-version. 4 rows keep the finding in the table: they put the old counter back into a copy of the source
+The 218 rows of 1.3.0 are unchanged, and so is every file that they read: their results are those of the full run
+of 1.3.0, in which all 218 met their expect in each model. The 24 rows of 1.4.0 were run on top of the logs of that
+run, and each meets its expect in each model. All 204 reachability runs reach every point, 438 of 438. The 2 tables
+are `results/modular-6.11.0-x86_64/` and `results/modular-6.11.0-arm/`. The property list with more detail is in
+`docs/PROPERTIES.md`.
+
+On the source of 1.2.0 the row `scan_chunk` failed in the arm model on a property of the program: F-2, fixed in
+1.3.0. 4 rows keep the finding in the table: they put the old counter back into a copy of the source
 (`proofs/cbmc/old/ll-counter-size_t.patch`). `neg-scan_chunk-old-ll32` fails in the arm model on that property only,
 and the 4 rows together show that a scan in which the old counter could wrap returned 2 (`docs/FINDINGS.md`, F-2). No
 run on the source of
@@ -103,6 +114,18 @@ rows of the tables, within their limits.
   `actions_split`; CBMC itself does not check the bound of a row of a 2-dimensional array inside a structure reached
   through a pointer (a seeded write 1 byte past the row is not caught: `docs/FINDINGS.md`, H-28). The copy of a name
   into its row is checked by the model of `memcpy` in the proof.
+- **What a row of P-ST does not show.** It does not show that the function computes the right value: a stub that lets
+  its function return any 0 or 1 is satisfied by a function that returns the wrong one. What a function computes is
+  the claim of its own row; a row of P-ST shows that the callers were told no more than the function keeps. Further,
+  each pointer that the function gets points to the start of an object of its own (only `bytewise_less` is also run
+  with 1 pointer for both arguments), and the row compares the objects that are reached through the arguments. Beyond
+  them a function of these rows could change only `errno` (through `strtoull`) and the internal state of libcrypto
+  (through `sha256`, which `parse_line` calls), and no proof reads either: the 3 program files of these rows define no
+  writable object at file scope in the proof build, and libcrypto is a stub without state there. 4 functions have no
+  row of P-ST: `value`, `gram_match`, `receipt_parse` and `actions_split`. For each of them the stub assumes the very
+  predicate that the row of the function asserts, 1 C function used on both sides. That the stub accepts no call
+  outside what that row assumes, and leaves unconstrained everything that the function may write, still rests on
+  reading. `proofs/cbmc/refine_common.c` states the method and its limits.
 - **A known defect of CBMC 6.11.0 is not triggered, by reading.** CBMC 6.11.0 can lose a write through a pointer into
   an inner array of an array of arrays when the outer index is symbolic (CBMC issue 9391). The only such array of the
   program is the action list of a mandate, and the proofs take a pointer to one of its names only with a constant
@@ -132,7 +155,8 @@ Take `scan_chunk` of `src/v2/store2.c`, the loop over the bytes of one chunk of 
    `s1_` or `s2_` belong to the source changes S-1 and S-2 of version 1.1.0.
 3. **The invariant and the stub.** `proofs/cbmc/inv/scan_chunk.json` holds the loop invariant and the termination
    measure; `tools/gen-loop-contracts.py` writes it. `parse_line`, which `scan_chunk` calls, is replaced by a stub
-   that assumes only what the row `parse_line` proves (`proofs/cbmc/b05_scan_stubs.h`).
+   that assumes only what the row `parse_line` proves (`proofs/cbmc/b05_scan_stubs.h`). Row `refine-parse_line`
+   checks that stub against `parse_line` itself (P-ST).
 4. **The result.** The line `scan_chunk` of `results/modular-6.11.0-x86_64/results.tsv` and of
    `results/modular-6.11.0-arm/results.tsv` (`RESULTS.md` beside each is the same table for reading): verdict PROVEN,
    0 of 689 checks failed, and the reachability run reached 3 of 3 points, in both models.
@@ -157,7 +181,7 @@ tools/get-cbmc.sh ubuntu-24.04-cbmc-6.11.0-Linux.deb "$HOME/cbmc-6.11.0"
 export LD_LIBRARY_PATH="$HOME/cbmc-6.11.0/usr/lib" PATH="$HOME/cbmc-6.11.0/usr/bin:$PATH"
 ```
 
-**2. The quick check, x86_64 model.** It runs the 119 rows of `proofs/cbmc/ci-rows.txt`, the rows of the
+**2. The quick check, x86_64 model.** It runs the 142 rows of `proofs/cbmc/ci-rows.txt`, the rows of the
 automatic check, and then checks the table against its logs and the tree:
 
 ```bash
@@ -167,9 +191,10 @@ python3 -I -B tools/recompute-table.py proofs/cbmc/modular.tsv /tmp/exp4060-resu
   "$(python3 -I -B tools/row-inputs.py --source-sum)" --cbmc-line "$(cbmc --version | head -1)"
 ```
 
-The first command ends with the line `RESULT_EXIT rows looked at 119, not ok 0` and exit status 0. The second ends
-with `differences 0`. On the machine of the recorded full run the first command took 57 minutes, with 3 runs of the
-same size beside it.
+The first command ends with the line `RESULT_EXIT rows looked at 142, not ok 0` and exit status 0. The second ends
+with `differences 0`. In the rehearsal of this check for 1.4.0 (with 141 rows: `refine-f_rules-t1` joined the list
+after it), on the machine of the recorded runs, the first command took 67 minutes, with 3 runs of the same size beside
+it.
 
 **3. The same in the arm model.** It needs docker and, on a host that is not ARM, QEMU user emulation for 32-bit ARM.
 The 2 models write files of the same names, so the arm run gets its own `LOGDIR` and `OUT`:
@@ -186,7 +211,8 @@ ARCH=arm ONLY="^($(paste -sd'|' proofs/cbmc/ci-rows.txt))\$" STRICT_ONLY=1 JOBS=
 ```bash
 # Recorded run of 1.3.0 (218 rows and 189 reachability runs per model): 64.1 CPU-hours in the x86_64 model and
 # 59.5 in the arm model. Both models ran at the same time, 4 jobs each, on a 16-core machine with other work on
-# it, in about 16 hours of wall-clock time (CHANGES-1.3.0.md, item 16).
+# it, in about 16 hours of wall-clock time (CHANGES-1.3.0.md, item 16). The 24 rows of 1.4.0 with their 15
+# reachability runs add 18 CPU-minutes in the x86_64 model and 17 in the arm model (CHANGES-1.4.0.md).
 JOBS=4 LOGDIR=/tmp/exp4060-full-logs OUT=/tmp/exp4060-full-results tools/run-modular.sh
 ARCH=arm JOBS=4 LOGDIR=/tmp/exp4060-full-logs-arm OUT=/tmp/exp4060-full-results-arm tools/run-modular.sh
 ```
@@ -204,8 +230,8 @@ SRC=<src/v2 of v1.0.0> JOBS=6 tools/run-proofs.sh
 
 Each script exits 0 only if every row it looked at meets its expected verdict and every reachability run reaches the
 expected number of points. `tools/run-modular.sh` takes `CBMC_DIR=<folder>`, the folder with `cbmc`, `goto-cc` and
-`goto-instrument`, when they are not on `PATH`; `tools/run-proofs.sh` takes `CBMC=<path of cbmc>`. On the logs of the
-recorded full run of 1.3.0 the table step of `tools/run-modular.sh` exits 0 in
+`goto-instrument`, when they are not on `PATH`; `tools/run-proofs.sh` takes `CBMC=<path of cbmc>`. On the recorded
+logs (the full run of 1.3.0 and the run of the 24 rows of 1.4.0) the table step of `tools/run-modular.sh` exits 0 in
 both models.
 
 To compile the program itself (tier 1: Ed25519 and SHA-256 from libcrypto):
@@ -225,29 +251,34 @@ this repository does not carry.
   of F-1 and are proven on the source of 1.2.0.
 - **Then by parts.** Each function is proven against its own contract. In its caller, a stub takes its place
   (`goto-instrument --replace-calls`; the source is not edited). A stub checks the precondition of the call and
-  assumes no more than what was proven for the function it replaces. Long loops are replaced by loop invariants and
+  assumes no more than what was proven for the function it replaces. Since 1.4.0 that sentence is checked for the 8
+  functions whose stub restates the contract by hand: a refinement row assumes the precondition of the stub, runs
+  the function, and replays the text of the stub with every choice taken from what the function did and every
+  assumption turned into an assertion (`proofs/cbmc/refine_common.c`). Long loops are replaced by loop invariants and
   measures from `proofs/cbmc/inv/` (written by `tools/gen-loop-contracts.py`); the source carries no text for CBMC.
   A row may expect a different result in each machine model (2 rows do).
-- **Reachability runs.** 189 rows have a second run, built with `-DB05_SANITY`, which must reach each marked point,
-  and
-  exactly the number of points the table gives. A proof that holds only because its assumptions contradict each other
-  fails this run.
-- **Negative tests.** 27 rows: 3 wrong invariants, 3 wrong or incomplete termination measures (the incomplete one is
-  the measure of the read loop without its `EINTR` part), 19 defects seeded into a copy of the source, and 2 rows on
-  the copy with the `size_t` line counter of 1.2.0 (the counter as it was, and a bound one too high). Each must fail
-  on the property it was written to break. The last 2 must fail in the arm model only, where that counter has 4
-  bytes; they expect PROVEN in the x86_64 model, which cannot show the defect.
+- **Reachability runs.** 204 rows have a second run, built with `-DB05_SANITY`, which must reach each marked point,
+  and exactly the number of points the table gives. A proof that holds only because its assumptions contradict each
+  other fails this run.
+- **Negative tests.** 36 rows: 3 wrong invariants, 3 wrong or incomplete termination measures (the incomplete one is
+  the measure of the read loop without its `EINTR` part), 28 rows with a defect seeded into a copy of the source (27
+  defects), and 2 rows on the copy with the `size_t` line counter of 1.2.0 (the counter as it was, and a bound one too
+  high). Each must fail on the property it was written to break. 9 of these 28 rows test the rows of P-ST, with 8
+  defects (the one of `int_value` runs against both of its stub texts): a function that no longer matches its stub
+  (another return value, a write that the stub does not make, an output that the stub assumes unchanged). Each of
+  the 9 must fail on its refinement assertion and on nothing else. The 2 rows on the copy must fail in the arm model
+  only, where that counter has 4 bytes; they expect PROVEN in the x86_64 model, which cannot show the defect.
 - **Tables checked against logs.** `tools/recompute-table.py` rebuilds every row from the raw CBMC logs without the
-  runner, and recomputes the inputs digest of every run from the tree. On the 2 tables of the full run of 1.3.0 it
-  gives 0 differences (218 rows each, every row with a log, none stale). The raw logs of that run are the second file
-  of
-  the Zenodo record of 1.3.0, `exp4060-receipt-emitter-1.3.0-logs.tar.xz`. A separate script gave 0 differences in 191
-  rows (1.2.0 and 1.1.0) and in 177 rows (1.0.0).
-- **Solver options.** Most rows use MiniSat, the default solver of CBMC. 14 rows use CaDiCaL, which ships in the same
-  CBMC package: 12 rows of S-1 (5 proofs, 7 negative tests) and the rows `value-ENUM-RFR` and `value-ENUM-CHR`; the 7
-  rows of `log_scan` need `--slice-formula`; the 12 rows of
-  `receipt_parse` and `mandate_parse` use `--object-bits 12`. Each row names its options in the `xflags` column of
-  `proofs/cbmc/modular.tsv`.
+  runner, and recomputes the inputs digest of every run from the tree. On the 2 tables of 1.4.0 it gives 0
+  differences (242 rows each, every row with a log, none stale): 218 rows with the logs of the full run of 1.3.0 and
+  24 rows with the logs of the run of 1.4.0. The raw logs are the second file of the Zenodo record of 1.4.0,
+  `exp4060-receipt-emitter-1.4.0-logs.tar.xz`. A separate script gave 0 differences in 191 rows (1.2.0 and 1.1.0)
+  and in 177 rows (1.0.0).
+- **Solver options.** Most rows use MiniSat, the default solver of CBMC. 18 rows use CaDiCaL, which ships in the same
+  CBMC package: 12 rows of S-1 (5 proofs, 7 negative tests), the rows `value-ENUM-RFR` and `value-ENUM-CHR`, and the 4
+  refinement rows of `parse_line` and `scan_chunk`; the 7 rows of `log_scan` need `--slice-formula`; 20 rows use
+  `--object-bits 12`: the 12 rows of `receipt_parse` and `mandate_parse` and the 8 refinement rows of `f_rules`. Each
+  row names its options in the `xflags` column of `proofs/cbmc/modular.tsv`.
 
 ## Words and names
 
@@ -258,6 +289,9 @@ this repository does not carry.
 - **Expect**: the expected verdict of a row: `PROVEN`, or a failure of a named check for a negative test.
 - **Stub**: a stand-in for a called function. It asserts the precondition of the call and assumes no more than what
   the row of the called function proves.
+- **Refinement row** (code P-ST): a row that checks a stub against the function it stands for. It replays the text
+  of the stub on the state in which the function was called, with every free choice of the stub taken from what the
+  function did. The stub is right if the replay ends as the function ended.
 - **Loop invariant**: a statement that holds on every step of a loop. With it CBMC checks a long loop in 1 step
   instead of unrolling it.
 - **Reachability run**: a second run of a row that must reach marked points of the harness. A proof that holds only
@@ -281,23 +315,52 @@ this repository does not carry.
   "lab revision 16" the one that took F-1, and "lab revision 17" the one that took the fix of F-2.
 - `H-<number>` in a comment names an entry of the private work log, and "README" next to it means the README of a
   prototype folder, not this file. The entries a reader of this release needs are in `docs/FINDINGS.md`, H-27 (unwind
-  limits name loops by function) and H-28 (a bound that CBMC does not check), and in `docs/tool-notes/`, H-23 and H-28
-  with a small C file each.
+  limits name loops by function) and H-28 (a bound that CBMC does not check), and in `docs/tool-notes/`, H-23, H-28
+  and H-30 with a small C file each.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
 | `src/v2/` | the board program, format version 2: 6 C files (2,277 lines) and 8 headers; test keys only |
-| `proofs/cbmc/` | harnesses, contract stubs, loop invariants and measures (`inv/`), seeded defects for the negative tests (`neg/`), the line counter of 1.2.0 as a patch (`old/`), the model probe, the row tables `modular.tsv` and `proofs.tsv` (the record of 1.0.0), and the rows of the automatic check (`ci-rows.txt`) |
+| `proofs/cbmc/` | harnesses, contract stubs, the refinement harnesses that check 9 stub texts (`refine_*`), loop invariants and measures (`inv/`), seeded defects for the negative tests (`neg/`), the line counter of 1.2.0 as a patch (`old/`), the model probe, the row tables `modular.tsv` and `proofs.tsv` (the record of 1.0.0), and the rows of the automatic check (`ci-rows.txt`) |
 | `tools/` | the scripts that run the rows, write the tables and check them against the logs; `armhf/` holds the Dockerfile of the arm preprocessor |
-| `results/` | the recorded tables: the full run of 1.3.0, 1 folder per model (`results/modular-6.11.0-x86_64/` and `results/modular-6.11.0-arm/`, the second with the hashes of the preprocessed files in `preprocessed.sha256`); the modular run on the source of 1.2.0 (`results/modular-6.11.0-src-36c1d936/`, with the 4 whole-function rows of F-1 in `f1-whole-function.tsv`) and of 1.1.0 (`results/modular-6.11.0-src-54287781/`); for the source of 1.0.0, the modular run (`results/modular-6.11.0/`) and the whole-function runs on CBMC 5.95.1 (`results/`) and 6.11.0 (`results/cbmc-6.11.0/`) |
-| `docs/` | the property list, the findings, and `tool-notes/` (the 2 machine models; 2 small C files on behaviours of CBMC) |
-| `CHANGES-1.3.0.md` | the changes of 1.3.0 in full |
+| `results/` | the recorded tables: the table of 1.4.0 (the full run of 1.3.0 and the run of the 24 rows of 1.4.0), 1 folder per model (`results/modular-6.11.0-x86_64/` and `results/modular-6.11.0-arm/`, the second with the hashes of the preprocessed files in `preprocessed.sha256`); the modular run on the source of 1.2.0 (`results/modular-6.11.0-src-36c1d936/`, with the 4 whole-function rows of F-1 in `f1-whole-function.tsv`) and of 1.1.0 (`results/modular-6.11.0-src-54287781/`); for the source of 1.0.0, the modular run (`results/modular-6.11.0/`) and the whole-function runs on CBMC 5.95.1 (`results/`) and 6.11.0 (`results/cbmc-6.11.0/`) |
+| `docs/` | the property list, the findings, and `tool-notes/` (the 2 machine models; 3 small C files on behaviours of CBMC) |
+| `CHANGES-1.4.0.md`, `CHANGES-1.3.0.md` | the changes of 1.4.0 and of 1.3.0 in full |
 | `MANIFEST.sha256` | the SHA-256 of every other file of the release (`sha256sum -c MANIFEST.sha256`) |
 | `.github/workflows/cbmc.yml` | the automatic check, 1 job per model |
 
 ## History
+
+**Version 1.4.0:** 9 stub texts of the proofs are checked. A proof by parts is only as good as its stubs, and for 8
+functions the stub was a second text of the contract, written by hand. 15 new rows replay each of these 9 stub texts
+against its function, in both machine models, and 9 negative rows show that the replay catches a function that no
+longer matches its stub. All 15 hold: none of these stubs was wrong. The source is that of 1.3.0, and no file of the
+218 rows of 1.3.0 changes, so their results stand as recorded.
+
+### Changes in 1.4.0
+
+`CHANGES-1.4.0.md` describes each item in full, with the checks made on it.
+
+- **Refinement rows (P-ST).** `proofs/cbmc/refine_common.c` and 7 harnesses. A row assumes the precondition of the
+  stub by running the text of the stub with its assertions read as assumptions; it runs the function; it runs the
+  text of the stub again on a copy of the first state, with every free choice of the stub taken from what the
+  function did and every assumption of the stub read as an assertion; it asserts that this replay returns what the
+  function returned and leaves every object as the function left it. The text of the stub is included from the file
+  that the callers' rows use. It is not copied.
+- **15 rows, 9 stub texts, 8 functions:** `int_value` (2 texts), `f_rules` (1 row per receipt type), `quoted`,
+  `hexdec`, `bytewise_less`, `mandate_lists`, `parse_line`, `scan_chunk`. Each row runs the function as the row of
+  the function does: the same stubs for its own callees, the loop invariant of that row (for `quoted` with 1 more
+  conjunct) and the same bounds for the loops of the function (`refine-quoted` also names `quoted:2`, H-30).
+- **9 negative rows.** A defect seeded into the function, 1 for each stub text. Each fails on 1 property, its
+  refinement assertion, and on no other check of the run, in both models.
+- **What is left to reading** is stated under "What is not proven": arguments that share an object, state beyond the
+  arguments, and the stubs of the 4 functions whose stub shares its predicate with the row of the function.
+- **A behavior of the tool (H-30).** A loop that `goto-instrument` has replaced by its invariant can be left in a
+  caller as a loop of 2 passes; whether it is left depends on an internal order of the functions. With unwinding
+  assertions, which every run here has, such a row fails; it cannot pass. `docs/tool-notes/README.md` has a small
+  example.
 
 **Version 1.3.0:** every row of the proof table now runs in 2 machine models of CBMC: the x86_64 model of the host
 and a 32-bit ARM model, the word size of the board. The 32-bit model showed 1 finding, F-2: a line counter of

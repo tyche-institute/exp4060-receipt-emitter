@@ -2,9 +2,10 @@
 # machine model of tools/run-modular.sh: x86_64 (the host model) and arm (the 32-bit ARM model of the board; the C files
 # are preprocessed for armhf in the docker image of tools/armhf/Dockerfile, run under QEMU user emulation, and CBMC
 # itself runs on the host). The rows are those of proofs/cbmc/modular.tsv whose proof run and reachability run each
-# took 120 s or less in both models in the recorded full run of this version (results/modular-6.11.0-x86_64/ and
-# results/modular-6.11.0-arm/). The full set takes 64.1 CPU-hours in the x86_64 model and 59.5 in the arm model,
-# with a memory cap of 24 GiB per run: see README.md, "Reproduce".
+# took 120 s or less in both models in the recorded runs (results/modular-6.11.0-x86_64/ and
+# results/modular-6.11.0-arm/: the full run of 1.3.0 and the run of the 24 rows of 1.4.0). The full set takes 64.4
+# CPU-hours in the x86_64 model and 59.8 in the arm model, with a memory cap of 24 GiB per run: see README.md,
+# "Reproduce".
 # The CBMC package is pinned by SHA-256; the job stops if the downloaded file differs. The arm job builds the image
 # from the pinned Dockerfile (base image by digest, 4 packages by version); if Alpine no longer serves a pinned package
 # version, it builds the image without the version pins and says so in a warning. It then compares the sha256 of the

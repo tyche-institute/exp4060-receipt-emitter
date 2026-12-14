@@ -54,6 +54,14 @@ QUOTED_0 = {
     "symbol_map": "q,quoted::1::q;st,quoted::1::st;n,quoted::n;s,quoted::s;cls,quoted::cls;b05_wit_k,b05_wit_k;" + CLS_SYMS,
 }
 
+# the same loop for row refine-quoted (version 1.4.0): the stub of quoted() in s1_split_harness.c assumes the class of 2
+# bytes, the one at the witness offset b05_wit_k of the span and the one at the absolute position b05_wit_abs, and the
+# replay of that stub asserts both, so the invariant carries both
+QUOTED_2W = dict(QUOTED_0,
+    invariants=QUOTED_0["invariants"] + " && (!(st <= b05_wit_abs && b05_wit_abs < q) || " + cls_ok("cls", "s[b05_wit_abs]") + ")",
+    symbol_map=QUOTED_0["symbol_map"].replace("b05_wit_k,b05_wit_k;", "b05_wit_k,b05_wit_k;b05_wit_abs,b05_wit_abs;"))
+assert QUOTED_2W["symbol_map"] != QUOTED_0["symbol_map"]
+
 # receipt_parse(), receipt2.c lines 301-311 (source of version 1.2.0; the line numbers below are those lines)
 RP = [
     # line 301:  for (size_t i = n; i > 0; i--) if (line[i - 1] == ' ') { sp_ = line + i - 1; break; }
@@ -146,6 +154,7 @@ assert NEG_QUOTED_STRONG["invariants"] != QUOTED_0["invariants"] and all(a["inva
 
 FILES = {
     "quoted.json": {"quoted": [QUOTED_0]},
+    "quoted-2-witnesses.json": {"quoted": [QUOTED_2W]},
     "receipt_parse.json": {"receipt_parse": RP},
     "scan_chunk.json": {"scan_chunk": SC},
     "log_scan.json": {"log_scan": LS},

@@ -2,6 +2,8 @@
 lab revision 15, 09.12.2026: the rows of S-1 and S-2, unwind specs by function -- H-27).
 Version 1.3.0: the rows of the whole-function table proofs.tsv, the termination rows, the rows of the 32-bit line
 counter, the number of reachability points per row and the check of the expect and sanity cells.
+Version 1.4.0: the refinement rows (15 rows refine-* and 9 negative rows), which replay the text of a contract stub
+against the function it stands for (proofs/cbmc/refine_common.c).
 Usage (from the folder above tools/): python3 -I -B tools/mk-modular-tsv.py proofs/cbmc/modular.tsv
 The committed modular.tsv must equal a fresh output of this script; tools/run-modular.sh checks that before it runs.
 
@@ -122,7 +124,20 @@ TIMEOUT_S = {"quoted": 3000, "value-INT": 3000, "value-H64": 3000, "value-LIT2":
              "scan_chunk-old-ll32-run-below-2e32": 3600, "neg-scan_chunk-old-ll32-run-bound-2e32": 3600,
              "log_scan-old-ll32": 3600,
              "neg-b64u-sym-accepts-plus": 600, "neg-jb_put-fills-buffer": 600,
-             "neg-fold-from-parse-equal-mseq-resets": 600}
+             "neg-fold-from-parse-equal-mseq-resets": 600,
+             # the refinement rows of version 1.4.0: at least 3 x the longest wall-clock time of the row or its
+             # reachability run in the 2 models in any of their runs with the solver of the row, and at least 600 s
+             # (the 4 rows of parse_line and scan_chunk, with CaDiCaL: 3 x gives less than 600 s; they keep 1,800 s,
+             # because a run that fails can take several times longer than one that passes)
+             "refine-hexdec": 600, "refine-int_value": 600, "refine-int_value-s1": 600, "refine-f_rules-t0": 600,
+             "refine-f_rules-t1": 600, "refine-f_rules-t2": 600, "refine-f_rules-t3": 600, "refine-f_rules-t4": 600,
+             "refine-f_rules-t5": 600, "refine-f_rules-t6": 600, "refine-quoted": 600, "refine-bytewise_less": 600,
+             "refine-mandate_lists": 600, "refine-parse_line": 1800, "refine-scan_chunk": 1800,
+             "neg-refine-hexdec-returns-minus-2": 600, "neg-refine-int_value-accepts-2e53": 600,
+             "neg-refine-int_value-s1-accepts-2e53": 600, "neg-refine-f_rules-t5-returns-1": 600,
+             "neg-refine-quoted-moves-p-on-refusal": 600, "neg-refine-bytewise_less-returns-2": 600,
+             "neg-refine-mandate_lists-returns-index": 600, "neg-refine-parse_line-sets-linkbad-on-refusal": 1800,
+             "neg-refine-scan_chunk-clears-size": 1800}
 rows = []
 def row(**k):
     # sanity has no default: every row says "no" or its number of reachability points; the timeout comes from
@@ -374,6 +389,88 @@ neg("neg-jb_put-fills-buffer", "P-J1 (neg)", "jb_put_harness.c", "P-J1 jb_put: n
 neg("neg-fold-from-parse-equal-mseq-resets", "P-S4 (neg)", "fold_harness.c",
     "P-S4 any other check changes neither H, Hb nor cnt", files="receipt2.c store2.c", defines="-DFROM_PARSE",
     patch="neg/fold-equal-mseq-resets.patch", unwind=FOLDUW)
+# ---- the refinement rows (version 1.4.0). 12 functions of the program are replaced by a contract stub in the proof of
+# a caller (column replace). For 4 of them (value, gram_match, receipt_parse, actions_split) the stub assumes the very
+# predicate that the row of the function asserts. For the other 8 the text of the stub restates the proven contract by
+# hand, in 9 stub texts (int_value has 2): until 1.3.0 a reader had to compare each text with the row of the function.
+# A row refine-<function> checks it: it assumes the precondition of the stub by running the text of the stub, runs the
+# function, replays the text of the stub on a copy of the first state with every choice taken from what the function
+# did and every assumption turned into an assertion, and asserts that the replay returns what the function returned and
+# leaves every object as the function left it (proofs/cbmc/refine_common.c: the method and its limits). The text of the
+# stub is included from the file that the callers' rows use, not copied. Each row runs the function as the row of the
+# function does: the same stubs for its own callees, the same loop invariant (for quoted with 1 more conjunct) and the
+# same unwind bounds for the loops of the function (refine-quoted adds quoted:2, below).
+#   refine-quoted          the loop of quoted is replaced by its invariant with 2 witnesses
+#                          (inv/quoted-2-witnesses.json: the stub assumes the class of 2 bytes). goto-instrument
+#                          6.11.0 applies loop contracts function by function, and it first inlines every call into a
+#                          function that holds a backward jump. This harness holds some (the macros of refine_common.c
+#                          expand to do { } while (0)). Where quoted is handled before it (of the recorded runs: the 3
+#                          runs of this harness in the arm model), the copy of quoted inlined into the harness is the
+#                          loop ALREADY replaced, whose 2 passes (base case, step case) go through 1 backward jump.
+#                          goto-instrument unwinds that jump twice only where it replaced the loop, so in the harness
+#                          it stays a loop: the bound quoted:2 gives the 2 passes (the step case ends in
+#                          assume(false)); with bound 1 the unwinding assertion fails. Where the harness is handled
+#                          first, the bound matches only copies in functions that the harness does not call
+#                          (docs/tool-notes/README.md, H-30)
+#   refine-f_rules-t<k>    one row per receipt type, as rows f_rules-t<k>; f_rules-t6 has no point "rules refused"
+#   refine-scan_chunk      DFCC, as row scan_chunk
+#   refine-parse_line, refine-scan_chunk and their 2 negative rows run with CaDiCaL: MiniSat took 369 to 470 s for
+#                          refine-parse_line on the machine with other runs beside it, CaDiCaL 48 s alone. The 8 rows
+#                          of f_rules stay with MiniSat: on refine-f_rules-t1 CaDiCaL reached the memory cap of 24 GiB
+#                          (MiniSat, run beside it: 72 s, 2.7 GiB)
+RFUW = FRUW                                       # the unwind bounds of rows f_rules-t<k> (the same strtoull model)
+RF_INT = "harness:17,int_value:17"
+RF_ML = "strlen:34,memcmp:34,mandate_lists:17,b05_mandate_lists_stub:17"
+RF_Q = dict(json="quoted-2-witnesses.json", unwind="quoted:2")
+RF_PL = dict(replace="receipt_parse:b05_receipt_parse_stub", unwind=LSUW, xflags=CAD)
+RF_SC = dict(json="scan_chunk.json", replace=SCREP, unwind=LSUW, xflags=CAD, engine="dfcc")
+row(id="refine-hexdec", properties="P-ST", harness="refine_hexdec_harness.c", unwind="hexdec:65", sanity="2")
+row(id="refine-int_value", properties="P-ST", harness="refine_int_value_harness.c", unwind=RF_INT, sanity="2")
+row(id="refine-int_value-s1", properties="P-ST", harness="refine_int_value_harness.c", defines="-DB05_RF_S1",
+    unwind=RF_INT, sanity="2")
+RF_FR_POINTS = ["2", "2", "2", "2", "2", "2", "1"]
+for t in range(7):
+    row(id=f"refine-f_rules-t{t}", properties="P-ST", harness="refine_f_rules_harness.c", defines=f"-DFRT={t}",
+        unwind=RFUW, xflags="--object-bits 12", sanity=RF_FR_POINTS[t])
+row(id="refine-quoted", properties="P-ST", harness="refine_quoted_harness.c", sanity="2", **RF_Q)
+row(id="refine-bytewise_less", properties="P-ST", harness="refine_mandate_helpers_harness.c", defines="-DPART=1",
+    unwind="strlen:34,memcmp:34", sanity="2")
+row(id="refine-mandate_lists", properties="P-ST", harness="refine_mandate_helpers_harness.c", defines="-DPART=2",
+    unwind=RF_ML, sanity="2")
+row(id="refine-parse_line", properties="P-ST", harness="refine_parse_line_harness.c", sanity="2", **RF_PL)
+row(id="refine-scan_chunk", properties="P-ST", harness="refine_scan_chunk_harness.c", sanity="2", **RF_SC)
+# 9 negative rows, 1 for each stub text: a seeded defect in the FUNCTION (a return value outside the stub's, a write
+# that the stub does not make, a changed output) that no other check of the run sees. Each must fail on its refinement
+# assertion AND ON NOTHING ELSE (FAILEDONLY), in both models: the mismatch between the function and its stub is caught
+# by the replay alone.
+def rf_only(where, text):
+    esc = re.sub(r"([.\[\]()*+?{}^$\\])", r"\\\1", text)
+    return "FAILEDONLY~^\\[" + where + "\\.assertion\\.[0-9]+\\] line [0-9]+ " + esc + "$"
+def rf_neg(id, harness, patch, where, text, **k):
+    row(id=id, properties="P-ST (neg)", harness=harness, patch="neg/" + patch, sanity="no", expect=rf_only(where, text), **k)
+RETURNS = "REFINE {0}: the replayed stub returns what {0} returned"
+rf_neg("neg-refine-hexdec-returns-minus-2", "refine_hexdec_harness.c", "refine-hexdec-returns-minus-2.patch", "harness",
+       RETURNS.format("hexdec"), unwind="hexdec:65")
+rf_neg("neg-refine-int_value-accepts-2e53", "refine_int_value_harness.c", "refine-int_value-accepts-2e53.patch", "harness",
+       RETURNS.format("int_value"), unwind=RF_INT)
+rf_neg("neg-refine-int_value-s1-accepts-2e53", "refine_int_value_harness.c", "refine-int_value-accepts-2e53.patch", "harness",
+       RETURNS.format("int_value"), defines="-DB05_RF_S1", unwind=RF_INT)
+rf_neg("neg-refine-f_rules-t5-returns-1", "refine_f_rules_harness.c", "refine-f_rules-run_end-returns-1.patch", "harness",
+       RETURNS.format("f_rules"), defines="-DFRT=5", unwind=RFUW, xflags="--object-bits 12")
+rf_neg("neg-refine-quoted-moves-p-on-refusal", "refine_quoted_harness.c", "refine-quoted-moves-p-on-refusal.patch", "harness",
+       "REFINE quoted: the replayed stub leaves *p and the span as quoted left them", **RF_Q)
+rf_neg("neg-refine-bytewise_less-returns-2", "refine_mandate_helpers_harness.c", "refine-bytewise_less-returns-2.patch",
+       "harness", RETURNS.format("bytewise_less"), defines="-DPART=1", unwind="strlen:34,memcmp:34")
+rf_neg("neg-refine-mandate_lists-returns-index", "refine_mandate_helpers_harness.c",
+       "refine-mandate_lists-returns-index.patch", "harness", RETURNS.format("mandate_lists"), defines="-DPART=2", unwind=RF_ML)
+rf_neg("neg-refine-parse_line-sets-linkbad-on-refusal", "refine_parse_line_harness.c",
+       "refine-parse_line-sets-linkbad-on-refusal.patch", "harness",
+       "REFINE parse_line: the replayed stub leaves *prevseq and *linkbad as parse_line left them", **RF_PL)
+# the function clears sc->size, which the stub assumes unchanged: the failed property is that assumption of the stub,
+# replayed as an assertion (so it lies in the stub, not in the harness)
+rf_neg("neg-refine-scan_chunk-clears-size", "refine_scan_chunk_harness.c", "refine-scan_chunk-clears-size.patch",
+       "b05_scan_chunk_stub",
+       "REFINE replay: this assumption of the stub holds for what the real function did: sc->size == sz0", **RF_SC)
 # ---- checks of the expect and sanity cells (exit 1 on a malformed cell)
 MODELS = ("x86_64", "arm")
 def bad(rid, msg):

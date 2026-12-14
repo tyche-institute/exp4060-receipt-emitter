@@ -1,0 +1,11 @@
+--- a/receipt2.c
++++ b/receipt2.c
+@@ -286,7 +286,7 @@
+         if (r->seq == 0 && !nps) return -1;
+         return 0; }
+     case T_RUN_END:                                                                           /* F6 */
+-        return fnum(r, t, sp, "n") >= 1 ? 0 : -1;
++        return fnum(r, t, sp, "n") >= 1 ? 0 : 1;
+     case T_OUTCOME:
+         fval(r, t, sp, "out", a, sizeof a); fval(r, t, sp, "res", b, sizeof b);
+         if ((!strcmp(a, "interrupted") || !strcmp(a, "failed")) && strcmp(b, Z64S)) return -1;

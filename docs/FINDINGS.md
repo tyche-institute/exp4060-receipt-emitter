@@ -1,6 +1,8 @@
 # Findings
 
-No run on the source of this version found an error that the program can reach, in either machine model. The 32-bit
+No run on the source of this version found an error that the program can reach, in either machine model. Version
+1.4.0 adds no finding about the program: its 15 refinement rows check the 9 stub texts that restate a contract by
+hand (8 of the 12 functions of the program with a stub), and none was wrong ("Notes on the method"). The 32-bit
 arm model, new in version 1.3.0, showed 1 finding on the source of 1.2.0: F-2, a line counter that could wrap; rows
 show that a scan in which it could wrap returned 2. The proofs led to 1 hardening patch, 1 fix of a counter, 1
 observation, 2 changes of the source and 1 limit of the tool. S-1 and S-2 are applied in version 1.1.0, F-1 in
@@ -117,6 +119,22 @@ a seeded copy of 34 bytes is caught.
 
 ## Notes on the method
 
+- **A stub is a second text of a contract, and it can be checked (1.4.0).** A proof by parts trusts every stub: a
+  stub that assumes more than its function delivers makes every proof above it wrong, and no row fails. Until 1.3.0
+  the stubs of 8 functions restated the proven contract by hand, and their agreement with the function rested on
+  reading. The 15 rows of P-ST replay each of these 9 stub texts against its function
+  (`proofs/cbmc/refine_common.c`). All 15 hold in both models, so the reading had been right. 9 seeded defects show
+  that the replay sees a mismatch: each fails on 1 property, the refinement assertion, and on no other check. 2
+  things came out on the way, neither a defect. The stub of `int_value` for the proof of `mandate_parse` and the stub
+  of `mandate_lists` read memory inside their own precondition, so a caller owes them that read as well; in a
+  caller's row CBMC checks it, like every other access. And the first harnesses of these rows assumed that a witness
+  offset lies inside its buffer, which silently removed the empty buffer from the proof; the rows now read the
+  witness byte only when the offset is inside.
+- **A loop replaced by its invariant can stay a loop (H-30).** `goto-instrument` unwinds a replaced loop twice in the
+  function where it replaced it. A copy that it inlined into a caller afterwards stays a loop of 2 passes, and
+  whether that happens depends on an internal order of the functions, which in the small example of
+  `docs/tool-notes/README.md` changed with 1 word of an assertion message. Every run of this tree has unwinding
+  assertions, so such a row fails; without them CBMC 6.11.0 reported a false claim as successful in that example.
 - **Loop invariants from a file.** All loop invariants, those of S-2 included, are given to `goto-instrument` in
   `proofs/cbmc/inv/*.json`; the file can state `assigns` clauses, `__CPROVER_loop_entry` and, since 1.3.0,
   `decreases` measures. The board source carries

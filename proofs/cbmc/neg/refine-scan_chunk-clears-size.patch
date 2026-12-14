@@ -1,0 +1,10 @@
+--- a/store2.c
++++ b/store2.c
+@@ -200,6 +200,7 @@
+         } else if (cs->ll < MAX_RLINE - 1) line[cs->ll++] = buf[i];   /* a line is at most MAX_BODY + 4414 bytes */
+         else { cs->over = 1; cs->ll++; }
+     }
++    sc->size = 0;
+     return 0;
+ }
+ 

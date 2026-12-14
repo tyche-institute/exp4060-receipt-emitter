@@ -1,0 +1,11 @@
+--- a/receipt2.c
++++ b/receipt2.c
+@@ -174,7 +174,7 @@
+     uint64_t x = 0;
+     for (size_t i = 0; i < sp->len; i++) x = x * 10 + (uint64_t)(s[sp->off + i] - '0');  /* <= 16 digits */
+     *v = x;
+-    return x > INT_MAX53 ? -1 : 0;
++    return x > INT_MAX53 + 1 ? -1 : 0;
+ }
+ 
+ /* ---------------------------------------------------------------- receipt grammars (6.2) */
