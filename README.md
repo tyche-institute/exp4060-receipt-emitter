@@ -379,6 +379,8 @@ sizes and interrupted reads (the same trace, byte for byte). The native tests of
 
 Every version is archived on Zenodo. To cite the work as a whole, use the concept DOI
 [10.5281/zenodo.24971082](https://doi.org/10.5281/zenodo.24971082), which resolves to the latest version. Version
+1.3.0 is [10.5281/zenodo.25178796](https://doi.org/10.5281/zenodo.25178796); the second file of that record,
+`exp4060-receipt-emitter-1.3.0-logs.tar.xz`, holds the raw logs of the full run in both machine models. Version
 1.2.0 is [10.5281/zenodo.25070439](https://doi.org/10.5281/zenodo.25070439); version 1.1.0 is
 [10.5281/zenodo.25014510](https://doi.org/10.5281/zenodo.25014510); version 1.0.0 is
 [10.5281/zenodo.24971083](https://doi.org/10.5281/zenodo.24971083).
