@@ -36,7 +36,7 @@ nothing here is a statement about any binary that flies. A proof is about one re
   it to the log, the state file, the cryptographic libraries, `main()`, and the link between this source and any
   binary. The experiment's tests, which are not in this repository, exercise these functions; no proof covers any
   item of this list. See "What is not proven".
-- **Try it.** Get CBMC 6.11.0 and run the 142 quick rows: section "Reproduce".
+- **Try it.** Get CBMC 6.11.0 and run the 141 quick rows: section "Reproduce".
 - **Results.** `results/modular-6.11.0-x86_64/` and `results/modular-6.11.0-arm/`. The raw logs are a file of the
   Zenodo record of this version (section "Citing").
 
@@ -181,7 +181,7 @@ tools/get-cbmc.sh ubuntu-24.04-cbmc-6.11.0-Linux.deb "$HOME/cbmc-6.11.0"
 export LD_LIBRARY_PATH="$HOME/cbmc-6.11.0/usr/lib" PATH="$HOME/cbmc-6.11.0/usr/bin:$PATH"
 ```
 
-**2. The quick check, x86_64 model.** It runs the 142 rows of `proofs/cbmc/ci-rows.txt`, the rows of the
+**2. The quick check, x86_64 model.** It runs the 141 rows of `proofs/cbmc/ci-rows.txt`, the rows of the
 automatic check, and then checks the table against its logs and the tree:
 
 ```bash
@@ -191,10 +191,10 @@ python3 -I -B tools/recompute-table.py proofs/cbmc/modular.tsv /tmp/exp4060-resu
   "$(python3 -I -B tools/row-inputs.py --source-sum)" --cbmc-line "$(cbmc --version | head -1)"
 ```
 
-The first command ends with the line `RESULT_EXIT rows looked at 142, not ok 0` and exit status 0. The second ends
-with `differences 0`. In the rehearsal of this check for 1.4.0 (with 141 rows: `refine-f_rules-t1` joined the list
-after it), on the machine of the recorded runs, the first command took 67 minutes, with 3 runs of the same size beside
-it.
+The first command ends with the line `RESULT_EXIT rows looked at 141, not ok 0` and exit status 0. The second ends
+with `differences 0`. In the rehearsal of this check for 1.4.0 (with 141 rows, `refine-f_rules-t4` in place of
+`refine-f_rules-t1`), on the machine of the recorded runs, the first command took 67 minutes, with 3 runs of the same
+size beside it.
 
 **3. The same in the arm model.** It needs docker and, on a host that is not ARM, QEMU user emulation for 32-bit ARM.
 The 2 models write files of the same names, so the arm run gets its own `LOGDIR` and `OUT`:

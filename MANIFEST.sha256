@@ -1,8 +1,8 @@
-2f875b95d4d4b72a3415a8ae9f5cb2e52b93e2d2becbebe72e67f9cbf81f1767  ./.github/workflows/cbmc.yml
+71059f958d5041e3ca7521a0bf520764784f587981391e8dc529c574b2a602dc  ./.github/workflows/cbmc.yml
 303458087f9b7a669a6661f9cb8ac76565f39fe3159a87ca5b01987b5bfcc8e0  ./CHANGES-1.3.0.md
-32131951eb0940cfb09c87be21dabe9d8054ffba3037e1c69fdd77fa4fb52400  ./CHANGES-1.4.0.md
+4495a8e077cbbba271b4aa435332ced31ab5332a8647a30cc293b2176a88be89  ./CHANGES-1.4.0.md
 47ae7c590da795e9ab7e9c684617b1c811e82bb6bf8b4525ef14542bcf3cf4ab  ./LICENSE
-ad6898bbdf758dbc33ae3c0a0e182dfe07e3128c31032fbc5a79dff520b793a8  ./README.md
+8a0fb3911085db60be799b9598981d1dff85ef71d219a7b74f14ac2ea0c54c5f  ./README.md
 a5dd4ad3f03db99775a21c5f0959973a9a9dcecf57b40f75299548eb3f35fa0d  ./docs/FINDINGS.md
 e40cbd8eb4fcc8b233d54ce93dcf3f65af21b6fce7cfa82f8bd918cbc7c18351  ./docs/PROPERTIES.md
 3c7685affae587acc2e092e848cea51cfe5efdc189d2185283d1eeca677337e6  ./docs/tool-notes/README.md
@@ -20,7 +20,7 @@ f034bc74003897a1ea48660f9b04a98af30b862ef9f26143102a49ac2a19428c  ./proofs/cbmc/
 cdd966c79564917aa3b789cc41fe9f444e9dc46e415e159e1517dbb56af9e58a  ./proofs/cbmc/b05_stubs.h
 a195d55a4ed98b03d3d27af4cbfd38d706067177089d4b428533a4c5f2fd3247  ./proofs/cbmc/b64u_enc_harness.c
 a17fd5f8101a2d40d21c2d560269b6e65421dfcfeeb712fd192b0b7739cb49ef  ./proofs/cbmc/b64u_harness.c
-406e43784c75000cc400de3179c83737866eae2cdb7564dcd55a548ed53c9c90  ./proofs/cbmc/ci-rows.txt
+82cde9674c92256ab84745e8d9ccecd79fb995132786bf4daea5285ea6121063  ./proofs/cbmc/ci-rows.txt
 a07d3022680dd4658286176013e2faf6863dbb13379921e8b323b0a6a68803ec  ./proofs/cbmc/cose_harness.c
 05e6d6b2e26d26b070b692c853c060239c056ef3c8aa04f62bfb3bbefc902d92  ./proofs/cbmc/emitter_statics_harness.c
 debde22af79231ea194657464e708f13a7710710140f841ece541e4c8196ce33  ./proofs/cbmc/f_rules_harness.c

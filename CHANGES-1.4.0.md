@@ -6,7 +6,7 @@ their logs and their results. What is new is a check of the proofs themselves: 2
 item below says what changed, why, and what was run to show it.
 
 The table has 242 rows: 36 negative rows (ids `neg-*`), 32 rows with a patch (28 seeded defects and the 4 rows on a
-copy with the line counter of 1.2.0), and 204 reachability runs; `proofs/cbmc/ci-rows.txt` holds 142 of the rows. The
+copy with the line counter of 1.2.0), and 204 reachability runs; `proofs/cbmc/ci-rows.txt` holds 141 of the rows. The
 24 new rows were run in both machine models (item 8): every row meets its expect, every reachability run reaches every
 point, and `tools/recompute-table.py` finds 0 differences between the 2 tables of 242 rows and their raw logs.
 
@@ -224,7 +224,7 @@ result of 1.3.0.
 - `tools/gen-loop-contracts.py`: 1 more file, `proofs/cbmc/inv/quoted-2-witnesses.json`, the invariant of the loop of
   `quoted` with the 2 witness bytes whose class the stub of `quoted` assumes. The other 12 files come out as before.
 - `tools/run-modular.sh`, `tools/row-inputs.py`, `tools/recompute-table.py`, every file of `src/v2/` and every
-  existing file of `proofs/cbmc/` except the 2 row lists (`modular.tsv`: 24 rows added; `ci-rows.txt`: 23 ids added)
+  existing file of `proofs/cbmc/` except the 2 row lists (`modular.tsv`: 24 rows added; `ci-rows.txt`: 22 ids added)
   are unchanged. `proofs/cbmc/refine_common.c` is a `.c` file, so it enters the inputs digest only of the rows whose
   harness includes it. The header comment of `.github/workflows/cbmc.yml` now names the recorded runs of this version;
   its steps are those of 1.3.0.
@@ -238,9 +238,12 @@ result of 1.3.0.
   preprocessor at this run (it begins `b62075cc`; at the full run of 1.3.0 it began `d2cc05ce`): the image was built
   again from the unchanged `tools/armhf/Dockerfile`, and the hashes of the preprocessed files of the 218 rows of 1.3.0
   in `preprocessed.sha256` are those of the run of 1.3.0.
-- **Quick rows.** `proofs/cbmc/ci-rows.txt` has 142 rows: the 119 of 1.3.0 and 23 of the new rows, by the rule of
-  1.3.0 (the proof run and the reachability run each took 120 s or less in both models). Not in the list:
-  `refine-parse_line`.
+- **Quick rows.** `proofs/cbmc/ci-rows.txt` has 141 rows: the 119 of 1.3.0 and 22 of the new rows. The rule of 1.3.0
+  (the proof run and the reachability run each took 120 s or less in both models) leaves out `refine-parse_line`. 1
+  row that meets it is left out as well: `refine-f_rules-t4`. On the GitHub runner, the first run of the 2 jobs on the
+  release commit stopped its reachability run in the arm model at the timeout of its row, 600 s; here that run takes
+  39 to 119 s. The solver spends most of it on 1 call, and the time of that call depends on the machine. The row stays
+  in the table.
 - **Logs.** The logs archive of the Zenodo record of 1.4.0 holds the logs of the full run of 1.3.0 for the 218 rows
   and the logs of this run for the 24 rows; `jobs-1.3.0.txt` and `jobs-1.4.0.txt` in each folder list the jobs of the
   2 runs.
@@ -256,4 +259,4 @@ ended as the README says. After the rehearsal only comments and texts changed: t
 `proofs/cbmc/refine_common.c` and `tools/mk-modular-tsv.py`, the header comment of `.github/workflows/cbmc.yml` and
 the documents. The 24 new rows were run again with them: that is the run above. In that run `refine-f_rules-t1` took
 120 s or less in both models, so it joined the quick rows after the rehearsal; under the cap of 6 GiB of the jobs it
-ran in 75 to 83 s, alone, in both models.
+ran in 75 to 83 s, alone, in both models. The quick rows then took `refine-f_rules-t4` out (the bullet above).
