@@ -109,11 +109,12 @@ rows of the tables, within their limits.
   `mandate2.c`) and the test hooks that are built only with `EXP4060_TEST_HOOKS`. All of `pq65.c` and
   `child_verify.c`. The experiment tests these
   with its native tests on x86-64, which are not part of this repository; no row proves anything about them.
-- **One bound rests on a proven contract, not on a check of CBMC.** `mandate_parse` writes the terminating NUL of an
-  action name at `act[i][len]`, in a row of 33 bytes. That `len` is at most 32 follows from the proven contract of
-  `actions_split`; CBMC itself does not check the bound of a row of a 2-dimensional array inside a structure reached
-  through a pointer (a seeded write 1 byte past the row is not caught: `docs/FINDINGS.md`, H-28). The copy of a name
-  into its row is checked by the model of `memcpy` in the proof.
+- **Bounds that rest on proofs or on reading, not on a check of CBMC.** CBMC checks an access to an array inside a
+  structure that is reached through a pointer only against the whole object (`docs/FINDINGS.md`, H-28). `mandate_parse`
+  writes the terminating NUL of an action name at `act[i][len]`, in a row of 33 bytes; that `len` is at most 32
+  follows from the proven contract of `actions_split` (a seeded write 1 byte past the row is not caught). The copy of
+  a name into its row is checked by the model of `memcpy` in the proof. For the other arrays of this kind, H-28 names
+  what bounds each access: an assertion of a harness, a check against the size of the member, or a constant length.
 - **What a row of P-ST does not show.** It does not show that the function computes the right value: a stub that lets
   its function return any 0 or 1 is satisfied by a function that returns the wrong one. What a function computes is
   the claim of its own row; a row of P-ST shows that the callers were told no more than the function keeps. Further,
@@ -127,9 +128,9 @@ rows of the tables, within their limits.
   outside what that row assumes, and leaves unconstrained everything that the function may write, still rests on
   reading. `proofs/cbmc/refine_common.c` states the method and its limits.
 - **A known defect of CBMC 6.11.0 is not triggered, by reading.** CBMC 6.11.0 can lose a write through a pointer into
-  an inner array of an array of arrays when the outer index is symbolic (CBMC issue 9391). The only such array of the
-  program is the action list of a mandate, and the proofs take a pointer to one of its names only with a constant
-  index (`docs/tool-notes/README.md`, H-23). The table was not run on a CBMC with the fix.
+  an inner array of an array of arrays when the outer index is symbolic (CBMC issue 9391). The only such array of the program is the action list of a mandate. By our reading, the proofs read and
+  write through pointers to its rows only in unwound loops, where the index is a constant, and 1 stub compares such
+  pointers at a symbolic index and accesses nothing through them (`docs/tool-notes/README.md`, H-23). The table was not run on a CBMC with the fix.
 - **Termination of the read loop of `log_scan` without the 2 assumptions** above: a file that keeps growing would
   keep the loop running.
 - **The board's compiler output.** The arm model is CBMC's model with the C library headers of the docker image; the
@@ -332,6 +333,12 @@ this repository does not carry.
 | `.github/workflows/cbmc.yml` | the automatic check, 1 job per model |
 
 ## History
+
+**Documentation on `main` after 1.4.0 (16 December 2026).** No source, proof or result changed. H-28 in
+`docs/FINDINGS.md` now covers every array inside a structure that the proven functions reach through a pointer, with
+what bounds each access; the tool note of H-28 shows the limit also for a 1-dimensional member; the note on the open
+defect of CBMC (issue 9391) says how the proofs use pointers into the action list. The release of record stays 1.4.0
+(doi:10.5281/zenodo.25202472).
 
 **Version 1.4.0:** 9 stub texts of the proofs are checked. A proof by parts is only as good as its stubs, and for 8
 functions the stub was a second text of the contract, written by hand. 15 new rows replay each of these 9 stub texts

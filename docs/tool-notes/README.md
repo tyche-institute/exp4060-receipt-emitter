@@ -67,24 +67,33 @@ nor the table was run on a CBMC with the fix.
 
 ## H-28: a row bound that is not checked through a pointer (`row-bound-through-pointer.c`)
 
-Each of the 4 functions writes 1 byte past a row of 33 bytes. By C, every write is out of bounds.
+Each of the first 4 functions writes 1 byte past a row of 33 bytes; the last 3, added on 16 December 2026, write 1
+byte past a 1-dimensional member of 33 bytes that another member follows. By C, every write is out of bounds.
 
     cbmc row-bound-through-pointer.c --function <name> --bounds-check --pointer-check
 
 | `<name>` | the write | result |
 |---|---|---|
-| `plain2d` | local `char a[16][33]`, `a[i][33] = 0` | `array 'a'[] upper bound in a[(signed long int)i][(signed long int)33]: FAILURE`, `** 1 of 14 failed`, exit code 10 |
-| `struct_direct` | structure member, `mm.act[i][33] = 0` | `array 'mm'.act[] upper bound in mm.act[(signed long int)i][(signed long int)33]: FAILURE`, `** 1 of 14 failed`, exit code 10 |
-| `struct_ptr` | the same member through a pointer, `m->act[i][33] = 0` | `** 0 of 14 failed (1 iterations)`, `VERIFICATION SUCCESSFUL`, exit code 0: not caught |
-| `row1d` | 1-dimensional row `char r[33]`, `r[33] = 0` | `array 'r' upper bound in r[(signed long int)k]: FAILURE`, `** 1 of 14 failed`, exit code 10 |
+| `plain2d` | local `char a[16][33]`, `a[i][33] = 0` | `array 'a'[] upper bound in a[(signed long int)i][(signed long int)33]: FAILURE`, `** 1 of 25 failed`, exit code 10 |
+| `struct_direct` | structure member, `mm.act[i][33] = 0` | `array 'mm'.act[] upper bound in mm.act[(signed long int)i][(signed long int)33]: FAILURE`, `** 1 of 25 failed`, exit code 10 |
+| `struct_ptr` | the same member through a pointer, `m->act[i][33] = 0` | `** 0 of 25 failed (1 iterations)`, `VERIFICATION SUCCESSFUL`, exit code 0: not caught |
+| `row1d` | 1-dimensional row `char r[33]`, `r[33] = 0` | `array 'r' upper bound in r[(signed long int)k]: FAILURE`, `** 1 of 25 failed`, exit code 10 |
+| `member1d_direct` | 1-dimensional member, `s.a[33] = 0` | `array 's'.a upper bound in s.a[(signed long int)k]: FAILURE`, `** 1 of 25 failed`, exit code 10 |
+| `member1d_ptr` | the same member through a pointer to the structure, `p->a[33] = 0` | `array.a dynamic object upper bound in p->a[(signed long int)k]: SUCCESS`, `** 0 of 25 failed`, exit code 0: not caught |
+| `member1d_decayed` | the same member through a pointer to the member, `char *d = s.a; d[33] = 0` | `dereference failure: pointer outside object bounds in d[(signed long int)k]: SUCCESS`, `** 0 of 25 failed`, exit code 0: not caught |
 
-Through a pointer, the write is checked only against the bounds of the whole object, and index 33 of row `i < 15` is
-still inside the object. This is how the tool is built, not a defect of this version: for an array that is reached
-through a pointer, `--bounds-check` generates the property `dynamic object upper bound`, which compares the offset
-with the size of the object (CBMC 6.11.0, `src/ansi-c/goto-conversion/goto_check_c.cpp`, the branch for a dereferenced
-root object). In the output of `struct_ptr` it reads `array.act[] dynamic object upper bound in m->act[(signed long
-int)i][(signed long int)33]: SUCCESS`. `docs/FINDINGS.md` (H-28) says where this matters in the proof of
-`mandate_parse` and what covers it there.
+CBMC counts the properties of the whole file, so the first 4 rows read "of 14" before the last 3 functions were added;
+their results did not change.
+
+Through a pointer, the write is checked only against the bounds of the whole object: index 33 of row `i < 15` is
+still inside the object, and so is index 33 of a member that another member follows. This is how the tool is built,
+not a defect of this version: for an array that is reached through a pointer, `--bounds-check` generates the property
+`dynamic object upper bound`, which compares the offset with the size of the object (CBMC 6.11.0,
+`src/ansi-c/goto-conversion/goto_check_c.cpp`, the branch for a dereferenced root object), and `--pointer-check`
+compares a pointer to the member itself with the same object. In the output of `struct_ptr` it reads
+`array.act[] dynamic object upper bound in m->act[(signed long int)i][(signed long int)33]: SUCCESS`.
+`docs/FINDINGS.md` (H-28) lists the arrays inside structures that the proven functions reach through a pointer, and
+what bounds each access.
 
 ## H-30: a loop replaced by its invariant can stay a loop in a caller (`inlined-contract-loop.c`)
 

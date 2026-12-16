@@ -117,6 +117,25 @@ a name row is therefore not caught. In `mandate_parse` that bound rests on the c
 1 to 32 bytes, a row 33 bytes); the copy of a name into its row is checked by the model of `memcpy` in the proof, and
 a seeded copy of 34 bytes is caught.
 
+**The same holds for every array inside a structure that is reached through a pointer (added 16 December 2026).** For
+an access through a pointer, CBMC 6.11.0 compares the offset only with the size of the whole object (`dynamic object
+upper bound`; `docs/tool-notes/README.md`, H-28). The tool note shows it for a row of a 2-dimensional member and for a
+1-dimensional member, through a pointer to the structure and through a pointer to the member itself, as `cpy` in
+`receipt_parse` uses it. In the 49 functions that the proofs run, these are the arrays of this kind and what bounds
+each access. The table is our reading of the code; no row checks it as a whole.
+
+| Structure: members | Where (file: lines) | What bounds the access |
+|---|---|---|
+| `mandate`: `act[16][33]` | `mandate2.c`: 132-133 (copy of a name and its NUL), 148 (`mandate_lists`, reads) | the proven contract of `actions_split` (above); the reads stop at the NUL |
+| `mandate`: `hash[32]`, `ed[64]` | `mandate2.c`: 86 (`sha256`), 102 (`hexdec` of 64 bytes) | constant lengths, equal to the sizes of the members |
+| `rline`: `prev[65]`, `mandate[65]`, `mlk[65]`, `reason[24]`, `role[8]`, `decision[8]` | `receipt2.c`: 326-331 through `cpy` (231-234); `store2.c`: 75-92 and 172-179 (reads) | `cpy` copies at most `cap - 1` bytes and writes the NUL at index `l <= cap - 1`, with `cap` the size of the member; the reads stop at that NUL, or take 64 characters of a 65-byte member (`hexdec(..., 32, ...)`) |
+| `jb`: `b[1400]` | `receipt2.c`: 341-342 (`jb_put`), 363 (`jb_end`) | the check `j->n + l >= sizeof j->b` in `jb_put`, and the assertion P-J1 "n stays below 1400" (`proofs/cbmc/jb_put_harness.c`, line 28) |
+| `bstate`: `prev[32]`, `Hb[32]` | `store2.c`: 75, 78, 80, 87, 92, 101 (`fold_line`) | constant lengths of 32 bytes |
+| `scan`: `line1_prev[32]`, `last[MAX_RLINE]` | `store2.c`: 176 (`hexdec` of 32 bytes), 187 (copy of the line), 232 (read) | 32 bytes; the copy into `last` rests on `len <= MAX_RLINE - 1`, the precondition of the stub of `parse_line`, which the row of its caller checks (`proofs/cbmc/b05_scan_stubs.h`, line 35) and the row of `parse_line` assumes (`proofs/cbmc/parseline_harness.c`, line 18) |
+| `chunk_st`: `prevhash[32]` | `store2.c`: 198 (`scan_chunk`, handed to `parse_line`: 180, 186) | constant length of 32 bytes |
+
+`mcheck_ctx` (`Hb[32]`) and `common` in `emitter2.c` (`prev[32]`) are used only by functions that no row proves.
+
 ## Notes on the method
 
 - **A stub is a second text of a contract, and it can be checked (1.4.0).** A proof by parts trusts every stub: a
